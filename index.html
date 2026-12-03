@@ -2154,7 +2154,6 @@ function buildQuoteServices(q, catalogByKey) {
 
 // Contacto que aparece en el pie del PDF (solo email, sin teléfono).
 const QUOTE_CONTACT = { name: 'Jorge Pascual', email: 'jorge.pascual@bamvolea.com' };
-const QUOTE_PLACE = 'Sportcity Massanassa';
 
 // Plantilla PDF v2 (nov 2026): cabecera con foto, franja de datos clave,
 // servicios en tarjetas con icono, bloque de total y pie azul corporativo
@@ -2281,24 +2280,16 @@ function qsServiceIcon(text) {
   ];
   return (rules.find(([re]) => re.test(t)) || [null, 'check'])[1];
 }
-// Datos de la franja superior, sacados del desglose del presupuesto.
+// Datos de la franja superior: solo fecha, horario y participantes. Las
+// pistas no se muestran aquí para no fijarlas en la cabecera; si hacen falta,
+// se ponen como servicio, que es texto libre.
 function quoteFacts(q) {
-  const lines = q.lines || [];
-  const courts = lines.filter((l) => l.unit === 'pista_hora' && (Number(l.qty) || 0) > 0);
+  const courts = (q.lines || []).filter((l) => l.unit === 'pista_hora' && (Number(l.qty) || 0) > 0);
   const facts = [{ icon: 'date', label: 'Fecha', value: q.date_label || quoteDateLabel(q.event_date) || 'Por confirmar' }];
-  const padel = quotePadelCourts(lines);
-  if (padel) {
-    const kinds = [...new Set(courts.filter((l) => QUOTE_PADEL_KEYS.includes(l.key)).map((l) => (l.key.endsWith('outdoor') ? 'outdoor' : 'indoor')))];
-    const others = courts.filter((l) => !QUOTE_PADEL_KEYS.includes(l.key));
-    facts.push({ icon: 'court', label: 'Pistas', value: `${padel} ${kinds.length === 1 ? kinds[0] : 'pádel'}${others.length ? ' + ' + others.map((l) => l.label).join(', ') : ''}` });
-  } else if (courts.length) {
-    facts.push({ icon: 'court', label: 'Instalaciones', value: courts.map((l) => `${fmtNum(l.qty)} ${l.label}`).join(', ') });
-  }
   const hs = [...new Set(courts.map((l) => String(l.horario || '').trim()).filter(Boolean))];
   if (hs.length) facts.push({ icon: 'clock', label: 'Horario', value: hs.map((h) => h.replace(/^de\s+/i, '')).join(' / ') });
   if (q.participants) facts.push({ icon: 'people', label: 'Participantes', value: `${q.participants} jugadores` });
-  if (facts.length < 4) facts.push({ icon: 'pin', label: 'Lugar', value: QUOTE_PLACE });
-  return facts.slice(0, 4);
+  return facts;
 }
 
 function quoteSheetHtml(q, base = QUOTE_ASSETS) {

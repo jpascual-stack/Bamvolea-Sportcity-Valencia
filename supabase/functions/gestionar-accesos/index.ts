@@ -1,4 +1,4 @@
-// Edge Function: crear cuentas y cambiar contraseñas desde "Equipo y accesos".
+// Edge Function: crear y eliminar cuentas y cambiar contraseñas desde "Equipo y accesos".
 //
 // Crear usuarios exige la clave service_role, que nunca puede estar en la web:
 // por eso se hace aquí. Solo responde a administradores con sesión iniciada.
@@ -32,6 +32,13 @@ Deno.serve(async (req: Request) => {
     if (me?.role !== "admin") return reply({ error: "Solo un administrador puede gestionar accesos." });
 
     const { action, email, password, id } = await req.json();
+
+    if (action === "eliminar") {
+      if (!id || id === user.id) return reply({ error: "No puedes eliminar tu propia cuenta." });
+      const { error } = await admin.auth.admin.deleteUser(String(id));
+      return reply(error ? { error: error.message } : { id });
+    }
+
     const problem = passwordProblem(password);
     if (problem) return reply({ error: problem });
 

@@ -87,9 +87,10 @@ alter table events add column if not exists updated_by uuid;
 
 alter table events drop constraint if exists events_deposit_status_check;
 alter table events add constraint events_deposit_status_check
-  check (deposit_status in ('pendiente','pagado','no_aplica','sin_registro'));
+  check (deposit_status in ('pendiente','pagado','convenio','no_aplica','sin_registro'));
 
 -- Regla del club: una fecha no se confirma si la reserva está pendiente.
+-- 'convenio' = cliente con acuerdo de pistas que paga después del evento.
 -- 'no_aplica' = torneos propios, federación, etc.
 -- 'sin_registro' = eventos anteriores a esta versión.
 alter table events drop constraint if exists events_confirmado_con_reserva;

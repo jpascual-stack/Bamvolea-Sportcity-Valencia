@@ -179,11 +179,16 @@
   .ev-nav b { min-width: 60px; text-align: center; font-size: 17px; }
   .ev-only { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 14px; color: var(--text); }
   .ev-only input { width: auto; }
+  .ev-mini ul { list-style: none; margin: 0; padding: 2px 8px 10px; }
+  .ev-mini li button { display: grid; grid-template-columns: 12px 42px minmax(0, 1fr); gap: 7px; width: 100%; text-align: left; border: 0; background: none; padding: 4px 2px; font-size: 13px; line-height: 1.3; color: var(--text); border-radius: 5px; }
+  .ev-mini li button:hover { background: var(--court-light); }
+  .ev-mini li i { width: 12px; height: 12px; border-radius: 3px; margin-top: 2px; }
+  .ev-mini li b { font-weight: 600; font-variant-numeric: tabular-nums; }
   .ev-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin-bottom: 12px; }
   .ev-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .ev-key .pre { background: repeating-linear-gradient(135deg, #5d688266 0 3px, #5d688222 3px 6px); box-shadow: inset 0 0 0 1px #5d6882; }
   .ev-year { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
-  .ev-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+  .ev-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; align-items: start; }
   .ev-mini { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   .ev-mini-h { width: 100%; border: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; padding: 8px; }
   .ev-mini-h:first-letter { text-transform: uppercase; }
@@ -217,7 +222,7 @@
   .ev-month .n { border: 0; background: none; font-weight: 700; padding: 3px 7px; border-radius: 6px; color: var(--text); }
   .ev-month .n span { display: none; }
   .ev-month .today .n { background: var(--navy); color: #fff; }
-  .ev-month .chip { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 5px 7px; margin-top: 4px; background: var(--c); color: #fff; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+  .ev-month .chip { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 5px 7px; margin-top: 4px; background: var(--c); color: var(--f); font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
   .ev-month .chip small { display: block; font-size: 12px; }
   .ev-month .chip.tentativo { color: var(--navy); background: color-mix(in srgb, var(--c) 12%, #fff); box-shadow: inset 0 0 0 1.5px var(--c); }
   .ev-month .chip.cancelado { background: #eee; color: #555; text-decoration: line-through; }
@@ -253,7 +258,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-calendario</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-calendario-2</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -320,10 +325,7 @@ const CLUB_BRAND = 'Bamvolea Sportcity Valencia';
 // Email del proveedor externo (ej. catering) a avisar cuando se marca esa
 // opción al crear un evento. Déjalo vacío para desactivar el aviso.
 const EVENTOS_PROVEEDOR_EMAIL = window.EVENTOS_PROVEEDOR_EMAIL || '';
-const CATEGORIA_COLORS = {
-  Empresa: '#064cea', 'Federación': '#c62828', 'Liga o circuito': '#c2570c', 'Asociación': '#0e7490',
-  Privado: '#475569', Club: '#12924a', Otro: '#7a8296',
-};
+const EVENT_TYPES = ['Empresa', 'Federación', 'Liga o circuito', 'Asociación', 'Privado', 'Club', 'Otro'];
 // Playtomic devuelve en el mismo feed partidos entre socios (OPEN_MATCH,
 // REGULAR_BOOKING), clases y cursos de academia (COURSE_CLASS), clases
 // particulares (PRIVATE_CLASS) y torneos mezclados. Confirmado contra una
@@ -1914,8 +1916,9 @@ const EVENT_STATUS = {
   cancelado: { label: 'Cancelado', color: '#d23b3b' },
 };
 const DEPOSIT_LABEL = {
-  pagado: 'Reserva del 50 % pagada', pendiente: 'Pendiente de pagar el 50 %',
-  no_aplica: 'No necesita reserva', sin_registro: 'Pago de la reserva sin registrar',
+  pendiente: 'Pre-reserva: falta confirmar', pagado: 'Confirmada: 50 % pagado',
+  convenio: 'Confirmada: convenio, paga después', no_aplica: 'Confirmada: evento propio o federación',
+  sin_registro: 'Evento anterior al calendario nuevo',
 };
 const EVENT_SERVICES = {
   catering: 'Catering', gestion: 'Gestión del evento', bolas: 'Bolas', premios: 'Premios', palas: 'Palas',
@@ -1929,7 +1932,31 @@ const clubShort = (c) => String(c?.name || '').replace(/^Bamvolea\s+/i, '');
 const calendarReady = () => state.clubs.some((c) => 'address' in c); // columna de la migración 0007
 const evEnd = (e) => (e.end_date && e.end_date > e.date ? e.end_date : e.date);
 const evTitle = (e) => e.title || e.company;
-const evColor = (e) => CATEGORIA_COLORS[e.category] || '#64748b';
+// Un color por organizador: dos eventos distintos del mismo mes no lo comparten
+// y el mismo organizador lo mantiene todo el año. [fondo, texto]
+const EVENT_PALETTE = [['#064cea', '#fff'], ['#ffd21f', '#06122b'], ['#c62828', '#fff'], ['#12803f', '#fff'], ['#22c3e6', '#06122b'], ['#7c4a21', '#fff'],
+  ['#ff8f1f', '#06122b'], ['#0b2a6b', '#fff'], ['#e0356f', '#fff'], ['#9bd32f', '#06122b'], ['#5d6b80', '#fff'], ['#0b7a70', '#fff']];
+let eventColors = {};
+const evOwner = (e) => String(e.company || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const evTone = (e) => EVENT_PALETTE[eventColors[evOwner(e)] ?? 10];
+const evColor = (e) => evTone(e)[0];
+function assignEventColors(events) {
+  const months = {}; // organizador -> meses en los que tiene eventos
+  events.filter((e) => e.status !== 'cancelado').forEach((e) => {
+    const set = (months[evOwner(e)] ??= new Set());
+    set.add(e.date.slice(0, 7)); set.add(evEnd(e).slice(0, 7));
+  });
+  const used = {}; // mes -> colores ocupados
+  eventColors = {};
+  Object.entries(months).forEach(([who, ms]) => {
+    const start = [...who].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % EVENT_PALETTE.length;
+    const clash = (i) => [...ms].filter((m) => used[m]?.has(i)).length;
+    const order = EVENT_PALETTE.map((_, k) => (start + k) % EVENT_PALETTE.length);
+    const pick = order.reduce((best, i) => (clash(i) < clash(best) ? i : best), order[0]);
+    eventColors[who] = pick;
+    ms.forEach((m) => (used[m] ??= new Set()).add(pick));
+  });
+}
 function addDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDate(d); }
 function evDates(e) {
   const o = { weekday: 'short', day: 'numeric', month: 'short' };
@@ -1984,7 +2011,7 @@ function openEventDetail(e, { onEdit, onPaid } = {}) {
     ${e.notes ? `<h3>Notas para el equipo</h3><p style="white-space:pre-line;margin-top:0">${esc(e.notes)}</p>` : ''}
     ${contact.length ? `<h3>Contacto</h3><p style="margin-top:0">${contact.map(esc).join(' · ')}</p>` : ''}
     ${canEditEvents() ? `<p class="muted">${DEPOSIT_LABEL[e.deposit_status] || ''}${e.deposit_paid_on ? ` el ${fmtDate(e.deposit_paid_on)}` : ''}${e.extras?.presupuesto ? ` · Presupuesto ${esc(e.extras.presupuesto)}` : ''}</p>
-      <div class="q-actions">${e.status === 'tentativo' && onPaid ? '<button class="btn" id="ed-paid">Reserva pagada: confirmar fecha</button>' : ''}
+      <div class="q-actions">${e.status === 'tentativo' && onPaid ? '<button class="btn" id="ed-paid">Confirmar reserva</button>' : ''}
       ${onEdit ? '<button class="btn secondary" id="ed-edit">Editar</button>' : ''}</div>` : ''}
   `, { wide: true });
   const edit = qs('#ed-edit', modal); if (edit) edit.onclick = () => { modal.remove(); onEdit(e); };
@@ -1995,11 +2022,10 @@ function openEventDetail(e, { onEdit, onPaid } = {}) {
 function openEventEditor({ ev = null, draft = {}, events = [], onSaved }) {
   const v = { status: 'tentativo', deposit_status: 'pendiente', category: 'Empresa', extras: {}, num_courts: 0, ...draft, ...(ev || {}) };
   const clubs = myClubs();
-  const isOwn = v.deposit_status === 'no_aplica';
   const modal = openModal(ev ? 'Editar evento' : 'Nuevo evento', `
     <div class="row">
       <div class="field"><label for="e-club">Club</label><select id="e-club">${clubs.map((c) => `<option value="${c.id}" ${v.club_id === c.id ? 'selected' : ''}>${esc(clubShort(c))}</option>`).join('')}</select></div>
-      <div class="field"><label for="e-cat">Tipo</label><select id="e-cat">${[...new Set([...Object.keys(CATEGORIA_COLORS), v.category])].map((c) => `<option ${v.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label for="e-cat">Tipo</label><select id="e-cat">${[...new Set([...EVENT_TYPES, v.category])].map((c) => `<option ${v.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
     </div>
     <div class="row">
       <div class="field"><label for="e-company">Empresa / organizador *</label><input id="e-company" value="${esc(v.company || '')}" /></div>
@@ -2027,10 +2053,8 @@ function openEventEditor({ ev = null, draft = {}, events = [], onSaved }) {
     </div>
     <div class="ev-deposit">
       <div class="row">
-        <div class="field"><label for="e-deposit">Reserva (factura del 50 %)</label><select id="e-deposit">
-          <option value="pendiente">Pendiente de pago</option><option value="pagado">Pagada</option>
-          <option value="no_aplica" ${isOwn ? 'selected' : ''}>No necesita reserva (evento propio, federación…)</option>
-          ${v.deposit_status === 'sin_registro' ? '<option value="sin_registro" selected>Sin registrar (evento antiguo)</option>' : ''}
+        <div class="field"><label for="e-deposit">¿Está confirmada la reserva?</label><select id="e-deposit">
+          ${['pendiente', 'pagado', 'convenio', 'no_aplica', ...(v.deposit_status === 'sin_registro' ? ['sin_registro'] : [])].map((k) => `<option value="${k}">${DEPOSIT_LABEL[k]}</option>`).join('')}
         </select></div>
         <div class="field" id="e-paid-wrap"><label for="e-paid-on">Fecha del pago</label><input type="date" id="e-paid-on" value="${v.deposit_paid_on || todayISO()}" /></div>
       </div>
@@ -2066,7 +2090,7 @@ function openEventEditor({ ev = null, draft = {}, events = [], onSaved }) {
     const p = read(), c = clash(p);
     $('e-paid-wrap').classList.toggle('hidden', p.deposit_status !== 'pagado');
     $('e-result').innerHTML = p.status === 'cancelado' ? 'Se quedará como <b>cancelado</b>.' : p.status === 'confirmado'
-      ? 'La fecha quedará <b>bloqueada y confirmada</b> para todo el equipo.' : 'Se verá como <b>pre-reserva</b>. La fecha se confirma al registrar el pago del 50 %.';
+      ? 'La fecha quedará <b>bloqueada y confirmada</b> para todo el equipo.' : 'Se verá como <b>pre-reserva</b>. La fecha se confirma con el 50 % pagado o si el cliente tiene convenio.';
     $('e-clash').innerHTML = c.list.length ? `<div class="${c.over > 0 ? 'warn' : 'tip'}"><b>${c.over > 0 ? `No caben: harían falta ${c.peak} pistas y el club tiene ${c.cap}.` : 'Coincide con:'}</b>
       ${c.list.map((e) => `<br/>${esc(evTitle(e))}, ${evDates(e)}, ${evHours(e)}, ${e.num_courts ? evCourts(e) : 'pistas sin definir'}`).join('')}</div>`
       : c.over > 0 ? `<div class="warn">El club tiene ${c.cap} pistas.</div>` : '';
@@ -2145,6 +2169,7 @@ MODULES.eventos = async (content) => {
     const { data, error } = await supabase.from('events').select('*').order('date').order('start_hour').limit(5000);
     if (error) { body.innerHTML = `<div class="warn">No se han podido cargar los eventos: ${esc(error.message)}</div>`; return; }
     events = data || [];
+    assignEventColors(events);
     loadedAt = Date.now();
     render();
   }
@@ -2187,10 +2212,22 @@ MODULES.eventos = async (content) => {
   }
   const dow = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
+  const stripes = (c) => `background:repeating-linear-gradient(135deg, ${c}66 0 4px, ${c}1f 4px 8px);box-shadow:inset 0 0 0 1.5px ${c}`;
   function dayFill(day) {
-    const cs = [...new Set(day.map(evColor))].slice(0, 3);
-    if (day.every((e) => e.status === 'tentativo')) return `background:repeating-linear-gradient(135deg, ${cs[0]}40 0 4px, ${cs[0]}14 4px 8px);color:var(--navy);box-shadow:inset 0 0 0 1.5px ${cs[0]}`;
-    return cs.length === 1 ? `background:${cs[0]};color:#fff` : `background:linear-gradient(135deg, ${cs.map((c, i) => `${c} ${i * 100 / cs.length}% ${(i + 1) * 100 / cs.length}%`).join(', ')});color:#fff`;
+    const tones = [...new Map(day.map((e) => [evColor(e), evTone(e)])).values()].slice(0, 3);
+    if (day.every((e) => e.status === 'tentativo')) return `${stripes(tones[0][0])};color:var(--navy)`;
+    return tones.length === 1 ? `background:${tones[0][0]};color:${tones[0][1]}`
+      : `background:linear-gradient(135deg, ${tones.map(([c], i) => `${c} ${i * 100 / tones.length}% ${(i + 1) * 100 / tones.length}%`).join(', ')});color:#fff;text-shadow:0 0 3px #000, 0 0 2px #000`;
+  }
+
+  // Nombres debajo de cada mes: dicen qué evento es cada color.
+  function monthNames(ym, list) {
+    const es = list.filter((e) => e.date.slice(0, 7) <= ym && evEnd(e).slice(0, 7) >= ym);
+    const day = (iso) => Number(iso.slice(8));
+    return es.length ? `<ul>${es.map((e) => {
+      const a = e.date.slice(0, 7) < ym ? 1 : day(e.date), b = evEnd(e).slice(0, 7) > ym ? new Date(...ym.split('-').map(Number), 0).getDate() : day(evEnd(e));
+      return `<li><button data-ev="${e.id}"><i style="${e.status === 'tentativo' ? stripes(evColor(e)) : `background:${evColor(e)}`}"></i><b>${a === b ? a : `${a}–${b}`}</b><span>${esc(evTitle(e))}</span></button></li>`;
+    }).join('')}</ul>` : '';
   }
 
   function renderYear(list) {
@@ -2201,12 +2238,11 @@ MODULES.eventos = async (content) => {
         <div class="g">${dow.map((d) => `<span class="h">${d}</span>`).join('')}${'<span></span>'.repeat(lead)}${days.map((d, k) => {
           const day = onDay(list, d);
           return `<button data-day="${d}" class="${(lead + k) % 7 > 4 ? 'we' : ''} ${d === today ? 'today' : ''}" ${day.length ? `style="${dayFill(day)}" title="${esc(day.map(evTitle).join(' + '))}"` : ''} aria-label="${fmtDate(d)}${day.length ? ': ' + esc(day.map(evTitle).join(', ')) : ''}">${k + 1}</button>`;
-        }).join('')}</div></section>`;
+        }).join('')}</div>${monthNames(ym, list)}</section>`;
     }).join('');
     const from = y === today.slice(0, 4) ? today : `${y}-01-01`;
     const next = list.filter((e) => evEnd(e) >= from && e.date.slice(0, 4) >= y).slice(0, 8);
-    const used = Object.entries(CATEGORIA_COLORS).filter(([c]) => list.some((e) => e.category === c && evEnd(e) >= `${y}-01-01` && e.date <= `${y}-12-31`));
-    body.innerHTML = `${used.length ? `<div class="ev-key">${used.map(([c, col]) => `<span><i style="background:${col}"></i>${c}</span>`).join('')}<span><i class="pre"></i>Rayado: pre-reserva sin pagar</span></div>` : ''}
+    body.innerHTML = `<div class="ev-key"><span><i style="background:#5d6882"></i>Color liso: confirmado</span><span><i class="pre"></i>Rayado: pre-reserva</span></div>
       <div class="ev-year"><div class="ev-months">${months}</div>
       <aside class="card"><h2>${from === today ? 'Próximos eventos' : `Primeros eventos de ${y}`}</h2>${next.map((e) => rowHtml(e, true)).join('') || '<p class="muted">No hay eventos.</p>'}</aside></div>`;
   }
@@ -2216,7 +2252,7 @@ MODULES.eventos = async (content) => {
       ${'<div class="void"></div>'.repeat(lead)}${days.map((d, k) => {
         const day = onDay(list, d);
         return `<div class="cell ${day.length ? '' : 'none'} ${(lead + k) % 7 > 4 ? 'we' : ''} ${d === today ? 'today' : ''}"><button class="n" data-day="${d}" aria-label="${fmtDate(d)}">${k + 1}<span> ${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][(lead + k) % 7]}</span></button>
-          ${day.map((e) => `<button class="chip ${e.status}" data-ev="${e.id}" style="--c:${evColor(e)}"><b>${esc(evTitle(e))}</b><small>${[e.start_hour ? evHours(e) : '', e.num_courts ? `${e.num_courts} pistas` : '', e.extras?.catering ? 'Catering' : ''].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>`;
+          ${day.map((e) => `<button class="chip ${e.status}" data-ev="${e.id}" style="--c:${evColor(e)};--f:${evTone(e)[1]}"><b>${esc(evTitle(e))}</b><small>${[e.start_hour ? evHours(e) : '', e.num_courts ? `${e.num_courts} pistas` : '', e.extras?.catering ? 'Catering' : ''].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>`;
       }).join('')}</div>${days.some((d) => onDay(list, d).length) ? '' : '<p class="muted">No hay eventos este mes.</p>'}`;
   }
   function renderList(list) {

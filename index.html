@@ -158,6 +158,8 @@
   .q-presets { font-size: 12px; color: var(--text-muted); display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
   table.q-lines th, table.q-lines td { padding: 6px 5px; vertical-align: top; }
   table.q-lines input, table.q-lines textarea { padding: 5px 7px; font-size: 13px; }
+  table.q-lines textarea { width: 100%; line-height: 1.35; resize: vertical; }
+  .q-auto { border: 0; background: none; padding: 2px 0; font-size: 12px; color: var(--court-dark); text-decoration: underline; }
   table.q-sum { max-width: 420px; margin-left: auto; }
   table.q-sum td { padding: 4px 8px; }
   table.q-sum td:last-child { text-align: right; white-space: nowrap; }
@@ -261,7 +263,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-family</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-textos</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -2616,6 +2618,13 @@ function fillQuoteText(tpl, l, q) {
 // Genera las viñetas del PDF a partir del desglose: primero las pistas y el
 // horario, luego el resto de conceptos en el orden del catálogo. Los premios
 // van en su propio bloque, como en el PDF de Power Electronics.
+// Texto que ve el cliente por un concepto: el escrito en su fila (l.texto) o,
+// si no se ha tocado, el automático de Tarifas. Vacío = no sale en el PDF.
+const quoteLineTemplate = (l, catalogByKey) => catalogByKey[l.key]?.client_text
+  || (l.unit === 'pista_hora' ? 'Reserva de {n} pistas para el desarrollo del evento.' : '{descripcion}');
+const quoteLineText = (l, q, catalogByKey) => (typeof l.texto === 'string' ? l.texto
+  : quoteLineTemplate(l, catalogByKey).split('\n').map((t) => fillQuoteText(t, l, q)).join('\n'));
+
 // Cada viñeta lleva un id ligado a su concepto: así se sabe cuál añadir,
 // cambiar o quitar cuando el texto se ha retocado a mano.
 function buildQuoteServices(q, catalogByKey) {
@@ -2633,7 +2642,8 @@ function buildQuoteServices(q, catalogByKey) {
   const days = [...new Set(courts.map((l) => (l.day || '').trim()))];
   const multiDay = days.filter(Boolean).length > 1;
   courts.forEach((l) => {
-    const tpl = catalogByKey[l.key]?.client_text || 'Reserva de {n} pistas para el desarrollo del evento.';
+    if (typeof l.texto === 'string') { l.texto.split('\n').forEach((t, k) => push(`${l.id}:${k}`, t, l.key)); return; }
+    const tpl = quoteLineTemplate(l, catalogByKey);
     // Mismo tipo de pista en dos franjas: se añade el horario para distinguirlas.
     const twins = courts.filter((x) => x.key === l.key && (x.day || '').trim() === (l.day || '').trim());
     const slot = new Set(twins.map((x) => (x.horario || '').trim())).size > 1 && (l.horario || '').trim();
@@ -2655,27 +2665,32 @@ function buildQuoteServices(q, catalogByKey) {
   lines.filter((l) => l.unit !== 'pista_hora' && catOf(l) !== 'premios')
     .map((l, i) => ({ l, i })).sort((a, b) => (sortOf(a.l) - sortOf(b.l)) || (a.i - b.i))
     .forEach(({ l }) => {
-      const tpl = catalogByKey[l.key]?.client_text ?? '{descripcion}';
-      tpl.split('\n').forEach((t, k) => { if (t.trim()) push(`${l.id}:${k}`, fillQuoteText(t, l, q), l.key); });
+      if (typeof l.texto === 'string') { l.texto.split('\n').forEach((t, k) => push(`${l.id}:${k}`, t, l.key)); return; }
+      quoteLineTemplate(l, catalogByKey).split('\n').forEach((t, k) => { if (t.trim()) push(`${l.id}:${k}`, fillQuoteText(t, l, q), l.key); });
     });
   // Como en los PDF de siempre, "Organización de un torneo…" abre la lista.
   const isLead = (x) => /^organizaci[oó]n\b/i.test(x.text);
   const items = [...out.filter(isLead), ...out.filter((x) => !isLead(x))];
   const prizeItems = lines.filter((l) => catOf(l) === 'premios')
-    .map((l) => ({ id: l.id, text: fillQuoteText(catalogByKey[l.key]?.client_text || '{descripcion}', l, q) })).filter((x) => x.text);
+    .flatMap((l) => quoteLineText(l, q, catalogByKey).split('\n').map((t, k) => ({ id: `${l.id}:${k}`, text: t.trim() }))).filter((x) => x.text);
   return { items, prizeItems, services: items.map((x) => x.text), prizes_text: prizeItems.map((x) => x.text).join('\n') };
 }
 
 // Lleva a una lista retocada a mano solo lo que ha cambiado en el desglose:
 // añade lo nuevo, actualiza lo que siga igual que se generó y quita lo
 // eliminado. Lo escrito a mano no se toca.
-function mergeQuoteServices(list, before, after) {
+function mergeQuoteServices(list, before, after, editedLine) {
   const res = list.map((s) => String(s));
   const find = (t) => res.findIndex((s) => s.trim() === t);
   const old = new Map(before.map((x) => [x.id, x.text])), now = new Map(after.map((x) => [x.id, x.text]));
   before.forEach((x) => {
     const at = find(x.text);
-    if (at < 0 || now.get(x.id) === x.text) return;
+    if (now.get(x.id) === x.text) return;
+    if (at < 0) {
+      // Presupuesto antiguo con otro texto: si se edita la fila, se añade lo escrito.
+      if (editedLine && x.id.startsWith(editedLine) && now.has(x.id) && find(now.get(x.id)) < 0) res.push(now.get(x.id));
+      return;
+    }
     if (now.has(x.id)) res[at] = now.get(x.id); else res.splice(at, 1);
   });
   after.forEach((x, i) => {
@@ -3188,11 +3203,11 @@ MODULES.presupuestos = async (content) => {
 
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-              <h2 style="margin:0">Desglose interno <span class="muted" style="font-weight:400">(no lo ve el cliente)</span></h2>
+              <h2 style="margin:0">Desglose <span class="muted" style="font-weight:400">(el cliente solo ve el texto para el PDF, no los precios)</span></h2>
               <div class="q-presets">Plantilla rápida: ${QUOTE_PRESETS.map((p, i) => `<button class="btn small secondary q-preset" data-i="${i}">${esc(p.label)}</button>`).join(' ')}</div>
             </div>
             <div style="overflow-x:auto;margin-top:10px"><table class="q-lines"><thead><tr>
-              <th>Concepto</th><th>Día / horario</th><th>Cant.</th><th>Horas</th><th>€/ud</th><th style="text-align:right">Importe</th><th></th>
+              <th>Concepto</th><th>Texto para el PDF</th><th>Cant.</th><th>Horas</th><th>€/ud</th><th style="text-align:right">Importe</th><th></th>
             </tr></thead><tbody id="q-lines-body"></tbody></table></div>
             <div class="row" style="margin-top:10px;align-items:flex-end">
               <div class="field" style="flex:3"><label>Añadir concepto</label><select id="q-add-key">
@@ -3261,15 +3276,15 @@ MODULES.presupuestos = async (content) => {
       });
     }
 
-    function recompute() {
+    function recompute(editedLine = null) {
       applyAutoQty();
       const gen = buildQuoteServices(q, catalogByKey());
       if (!q.services_custom) {
         q.services = gen.services;
         q.prizes_text = gen.prizes_text;
       } else if (lastGen) {
-        q.services = mergeQuoteServices(q.services || [], lastGen.items, gen.items);
-        q.prizes_text = mergeQuoteServices(String(q.prizes_text || '').split('\n'), lastGen.prizeItems, gen.prizeItems).join('\n').trim();
+        q.services = mergeQuoteServices(q.services || [], lastGen.items, gen.items, editedLine);
+        q.prizes_text = mergeQuoteServices(String(q.prizes_text || '').split('\n'), lastGen.prizeItems, gen.prizeItems, editedLine).join('\n').trim();
       }
       lastGen = gen;
       [['#q-services', (q.services || []).join('\n')], ['#q-prizes', q.prizes_text || '']].forEach(([sel, text]) => {
@@ -3278,7 +3293,7 @@ MODULES.presupuestos = async (content) => {
       });
       qs('#q-services-mode').innerHTML = q.services_custom
         ? 'Con textos tuyos · lo que añadas arriba se suma aquí · <a href="#" id="q-regen">rehacer desde el desglose</a>'
-        : 'Se generan solas desde el desglose';
+        : 'Sale del texto de cada concepto; puedes retocarlo aquí o allí';
       const regen = qs('#q-regen');
       if (regen) regen.onclick = (e) => { e.preventDefault(); q.services_custom = false; markDirty(); recompute(); };
       // Refresca cantidades automáticas e importes sin redibujar la tabla
@@ -3291,6 +3306,9 @@ MODULES.presupuestos = async (content) => {
         const hoursInput = qs('[data-f="hours"]', row);
         if (hoursInput && document.activeElement !== hoursInput && Number(hoursInput.value) !== Number(l.hours)) hoursInput.value = l.hours;
         qs('.q-amount', row).textContent = fmtEur(quoteLineAmount(l));
+        const textBox = qs('[data-f="texto"]', row), text = quoteLineText(l, q, catalogByKey());
+        if (document.activeElement !== textBox && textBox.value !== text) textBox.value = text;
+        qs('.q-auto', row).classList.toggle('hidden', typeof l.texto !== 'string');
       });
       renderTotals();
       renderPreview();
@@ -3341,13 +3359,14 @@ MODULES.presupuestos = async (content) => {
     function lineRow(l) {
       const perHour = l.unit === 'pista_hora' || l.unit === 'hora';
       const isCourt = l.unit === 'pista_hora';
-      const needsDesc = /\{descripcion\}/.test(catalogByKey()[l.key]?.client_text || '{descripcion}');
+      const text = quoteLineText(l, q, catalogByKey());
       return `<tr data-id="${l.id}">
-        <td style="min-width:170px"><input data-f="label" value="${esc(l.label)}" />
-          ${needsDesc ? `<input data-f="descripcion" value="${esc(l.descripcion || '')}" placeholder="Texto para el PDF" style="margin-top:4px" />` : ''}
+        <td style="min-width:160px"><input data-f="label" value="${esc(l.label)}" aria-label="Concepto" />
+          ${isCourt ? `<input data-f="day" value="${esc(l.day || '')}" placeholder="Día (si hay varios)" aria-label="Día" style="margin-top:4px" />
+          <input data-f="horario" value="${esc(l.horario || '')}" placeholder="de 9:00 a 14:00" aria-label="Horario" style="margin-top:4px" />` : ''}
           <div class="muted">${QUOTE_UNIT_LABEL[l.unit] || ''}</div></td>
-        <td style="min-width:150px">${isCourt ? `<input data-f="day" value="${esc(l.day || '')}" placeholder="Día (si hay varios)" />
-          <input data-f="horario" value="${esc(l.horario || '')}" placeholder="de 9:00 a 14:00" style="margin-top:4px" />` : ''}</td>
+        <td style="min-width:210px"><textarea data-f="texto" rows="${Math.min(8, Math.max(2, text.split('\n').length + (text.length > 34 ? 1 : 0)))}" placeholder="Vacío: no sale en el PDF" aria-label="Texto para el PDF">${esc(text)}</textarea>
+          <button class="q-auto ${typeof l.texto === 'string' ? '' : 'hidden'}" title="Volver al texto automático de Tarifas">Volver al automático</button></td>
         <td style="width:74px">${l.unit === 'fijo' ? '' : `<input type="number" step="any" min="0" data-f="qty" value="${l.qty ?? ''}" title="${l.qty_auto ? 'Cantidad automática' : ''}" />`}</td>
         <td style="width:70px">${perHour ? `<input type="number" step="any" min="0" data-f="hours" value="${l.hours ?? ''}" />` : ''}</td>
         <td style="width:82px"><input type="number" step="any" min="0" data-f="price" value="${l.price ?? ''}" /></td>
@@ -3361,17 +3380,27 @@ MODULES.presupuestos = async (content) => {
         || '<tr><td colspan="7" class="muted">Empieza con una plantilla rápida o añade conceptos abajo.</td></tr>';
       qsa('tr[data-id]', linesBody).forEach((row) => {
         const line = q.lines.find((l) => l.id === row.dataset.id);
-        qsa('input', row).forEach((input) => {
+        qs('.q-auto', row).onclick = () => { delete line.texto; delete line.descripcion; markDirty(); recompute(line.id); };
+        let lastQty = line.qty;
+        qsa('input, textarea', row).forEach((input) => {
           input.oninput = () => {
             const f = input.dataset.f;
             line[f] = input.type === 'number' ? (input.value === '' ? null : Number(input.value)) : input.value;
-            if (f === 'qty') line.qty_auto = false;
+            if (f === 'qty') {
+              line.qty_auto = false;
+              // Si el texto propio dice la cantidad (una sola vez), se actualiza con ella.
+              if (line.qty !== null) {
+                const re = new RegExp(`(?<![\\d.,:])${lastQty}(?![\\d.,:]\\d|\\d)`, 'g');
+                if (typeof line.texto === 'string' && (line.texto.match(re) || []).length === 1) line.texto = line.texto.replace(re, line.qty);
+                lastQty = line.qty;
+              }
+            }
             if (f === 'horario') {
               const h = parseHorarioHours(input.value);
               if (h) line.hours = h;
             }
             markDirty();
-            recompute();
+            recompute(f === 'texto' ? line.id : null);
           };
         });
         qs('.q-del-line', row).onclick = () => { q.lines = q.lines.filter((l) => l.id !== line.id); markDirty(); renderLines(); };
@@ -3381,6 +3410,24 @@ MODULES.presupuestos = async (content) => {
         };
       });
       recompute();
+    }
+
+    // Retocar una viñeta en el recuadro es lo mismo que retocarla en su fila.
+    // Devuelve false si el cambio no es de un concepto (viñeta añadida, quitada o suelta).
+    function writeBack(before, after, items) {
+      if (before.length !== after.length) return false;
+      return after.every((t, i) => {
+        const old = before[i].trim();
+        if (t.trim() === old) return true;
+        const item = items.find((x) => x.text === old);
+        const line = item && q.lines.find((l) => item.id.startsWith(`${l.id}:`));
+        if (!line || !t.trim()) return false;
+        const rows = quoteLineText(line, q, catalogByKey()).split('\n');
+        rows[Number(item.id.slice(line.id.length + 1))] = t;
+        line.texto = rows.join('\n');
+        if (q.services_custom) lastGen = buildQuoteServices(q, catalogByKey());
+        return true;
+      });
     }
 
     // --- datos generales ---
@@ -3404,8 +3451,8 @@ MODULES.presupuestos = async (content) => {
       ['#q-vat', (v) => { q.vat_mode = v; }],
       ['#q-status', (v) => { q.status = v; }],
       ['#q-notes', (v) => { q.notes = v; }],
-      ['#q-services', (v) => { q.services = v.split('\n'); q.services_custom = true; }],
-      ['#q-prizes', (v) => { q.prizes_text = v; q.services_custom = true; }],
+      ['#q-services', (v) => { if (!writeBack(q.services || [], v.split('\n'), lastGen.items)) q.services_custom = true; q.services = v.split('\n'); }],
+      ['#q-prizes', (v) => { if (!writeBack(String(q.prizes_text || '').split('\n'), v.split('\n'), lastGen.prizeItems)) q.services_custom = true; q.prizes_text = v; }],
     ];
     if (qs('#q-club')) bindings.push(['#q-club', (v) => {
       q.club_id = v; q.vat_mode = clubVatMode(v);

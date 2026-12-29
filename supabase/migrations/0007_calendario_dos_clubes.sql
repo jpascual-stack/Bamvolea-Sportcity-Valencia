@@ -7,10 +7,9 @@
 -- ---------------------------------------------------------
 -- 1. Segundo club
 -- ---------------------------------------------------------
--- 14 pistas según la numeración disponible: corrígelo en la tabla `clubs`
--- si no es exacto (se usa para avisar cuando se superan las pistas del club).
+-- 20 pistas: 19 indoor y 1 outdoor. Se usa para avisar cuando se superan.
 insert into clubs (name, num_courts)
-select 'Family Sport Center', 14
+select 'Family Sport Center', 20
 where not exists (select 1 from clubs where name = 'Family Sport Center');
 
 -- Dirección que sale en el pie del presupuesto.

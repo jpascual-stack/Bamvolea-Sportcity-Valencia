@@ -261,7 +261,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-iva</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-servicios</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -2595,6 +2595,12 @@ function quoteHorarioRange(text) {
 
 function fillQuoteText(tpl, l, q) {
   const n = Number(l.qty) || 0;
+  // Sin texto propio ni nº de jugadores, frases que se lean bien igualmente.
+  if (!String(l.descripcion || '').trim()) {
+    const plain = { sala: 'Sala para actividad dirigida', sala_profe: 'Actividad dirigida en sala con profesor', alquiler_espacio: 'Alquiler de espacio para el evento' }[l.key];
+    if (plain && /\{descripcion\}/.test(tpl)) tpl = plain;
+  }
+  if (!q.participants) tpl = tpl.replace(/\s+para \{participantes\} (jugadores|participantes|personas)/g, '');
   let s = tpl
     .replace(/\{n\}/g, fmtNum(n))
     .replace(/\{horas\}/g, fmtNum(l.hours))
@@ -2610,41 +2616,75 @@ function fillQuoteText(tpl, l, q) {
 // Genera las viñetas del PDF a partir del desglose: primero las pistas y el
 // horario, luego el resto de conceptos en el orden del catálogo. Los premios
 // van en su propio bloque, como en el PDF de Power Electronics.
+// Cada viñeta lleva un id ligado a su concepto: así se sabe cuál añadir,
+// cambiar o quitar cuando el texto se ha retocado a mano.
 function buildQuoteServices(q, catalogByKey) {
   const out = [];
-  const push = (s) => { s = String(s || '').trim(); if (s && !out.includes(s)) out.push(s); };
   const lines = q.lines || [];
   const catOf = (l) => catalogByKey[l.key]?.category || l.cat || 'otros';
   const sortOf = (l) => catalogByKey[l.key]?.sort ?? 500;
+  const push = (id, s, key) => {
+    s = String(s || '').trim();
+    // Dos conceptos distintos pueden traer la misma viñeta (p. ej. personal de
+    // apoyo): sale una vez. El mismo concepto repetido sí sale las veces que esté.
+    if (s && !out.some((x) => x.text === s && x.key !== key)) out.push({ id, text: s, key });
+  };
   const courts = lines.filter((l) => l.unit === 'pista_hora');
   const days = [...new Set(courts.map((l) => (l.day || '').trim()))];
   const multiDay = days.filter(Boolean).length > 1;
   courts.forEach((l) => {
     const tpl = catalogByKey[l.key]?.client_text || 'Reserva de {n} pistas para el desarrollo del evento.';
-    tpl.split('\n').forEach((t) => push((multiDay && l.day ? `${l.day.trim()}: ` : '') + fillQuoteText(t, l, q)));
+    // Mismo tipo de pista en dos franjas: se añade el horario para distinguirlas.
+    const twins = courts.filter((x) => x.key === l.key && (x.day || '').trim() === (l.day || '').trim());
+    const slot = new Set(twins.map((x) => (x.horario || '').trim())).size > 1 && (l.horario || '').trim();
+    tpl.split('\n').forEach((t, k) => {
+      const text = fillQuoteText(t, l, q);
+      push(`${l.id}:${k}`, (multiDay && l.day ? `${l.day.trim()}: ` : '') + (slot ? `${text.replace(/\.$/, '')} (${slot}).` : text), l.key);
+    });
   });
   const horariosOf = (ls) => [...new Set(ls.filter((l) => (l.horario || '').trim()).map((l) => l.horario.trim()))];
   if (multiDay) {
     days.forEach((d) => {
       const hs = horariosOf(courts.filter((l) => (l.day || '').trim() === d));
-      if (hs.length) push(`Horario ${d ? d + ': ' : ''}${hs.join(' / ')}`);
+      if (hs.length) push(`horario:${d}`, `Horario ${d ? d + ': ' : ''}${hs.join(' / ')}`);
     });
   } else {
     const hs = horariosOf(courts);
-    if (hs.length) push(`Horario del evento deportivo: ${hs.join(' / ')}`);
+    if (hs.length) push('horario', `Horario del evento deportivo: ${hs.join(' / ')}`);
   }
   lines.filter((l) => l.unit !== 'pista_hora' && catOf(l) !== 'premios')
     .map((l, i) => ({ l, i })).sort((a, b) => (sortOf(a.l) - sortOf(b.l)) || (a.i - b.i))
     .forEach(({ l }) => {
       const tpl = catalogByKey[l.key]?.client_text ?? '{descripcion}';
-      tpl.split('\n').forEach((t) => { if (t.trim()) push(fillQuoteText(t, l, q)); });
+      tpl.split('\n').forEach((t, k) => { if (t.trim()) push(`${l.id}:${k}`, fillQuoteText(t, l, q), l.key); });
     });
   // Como en los PDF de siempre, "Organización de un torneo…" abre la lista.
-  const lead = out.filter((x) => /^organizaci[oó]n\b/i.test(x));
-  out.splice(0, out.length, ...lead, ...out.filter((x) => !lead.includes(x)));
-  const prizes = lines.filter((l) => catOf(l) === 'premios')
-    .map((l) => fillQuoteText(catalogByKey[l.key]?.client_text || '{descripcion}', l, q)).filter(Boolean);
-  return { services: out, prizes_text: prizes.join('\n') };
+  const isLead = (x) => /^organizaci[oó]n\b/i.test(x.text);
+  const items = [...out.filter(isLead), ...out.filter((x) => !isLead(x))];
+  const prizeItems = lines.filter((l) => catOf(l) === 'premios')
+    .map((l) => ({ id: l.id, text: fillQuoteText(catalogByKey[l.key]?.client_text || '{descripcion}', l, q) })).filter((x) => x.text);
+  return { items, prizeItems, services: items.map((x) => x.text), prizes_text: prizeItems.map((x) => x.text).join('\n') };
+}
+
+// Lleva a una lista retocada a mano solo lo que ha cambiado en el desglose:
+// añade lo nuevo, actualiza lo que siga igual que se generó y quita lo
+// eliminado. Lo escrito a mano no se toca.
+function mergeQuoteServices(list, before, after) {
+  const res = list.map((s) => String(s));
+  const find = (t) => res.findIndex((s) => s.trim() === t);
+  const old = new Map(before.map((x) => [x.id, x.text])), now = new Map(after.map((x) => [x.id, x.text]));
+  before.forEach((x) => {
+    const at = find(x.text);
+    if (at < 0 || now.get(x.id) === x.text) return;
+    if (now.has(x.id)) res[at] = now.get(x.id); else res.splice(at, 1);
+  });
+  after.forEach((x, i) => {
+    if (old.has(x.id) || (find(x.text) >= 0 && !before.some((y) => y.text === x.text))) return;
+    const prev = i ? find(after[i - 1].text) : -1;
+    while (res.length && !res[res.length - 1].trim()) res.pop();
+    if (prev >= 0) res.splice(prev + 1, 0, x.text); else res.push(x.text);
+  });
+  return res;
 }
 
 // Contacto que aparece en el pie del PDF (solo email, sin teléfono).
@@ -2736,6 +2776,21 @@ const QUOTE_SHEET_CSS = `
   .qsheet.xcompact .qs-total { margin-top: 4mm; padding-top: 3.5mm; padding-bottom: 3.5mm; }
   .qsheet.xcompact .qs-total h4 { font-size: 13pt; }
   .qsheet.xcompact .qs-note { margin-top: 2.5mm; }
+  .qsheet.xxcompact .qs-head { height: 54mm; }
+  .qsheet.xxcompact .qs-head-in { top: 7mm; }
+  .qsheet.xxcompact .qs-h1 { font-size: 24pt; margin-top: 2.5mm; }
+  .qsheet.xxcompact .qs-sub { margin-top: 2.5mm; }
+  .qsheet.xxcompact .qs-logo { top: 9mm; }
+  .qsheet.xxcompact .qs-fact { padding-top: 2.6mm; padding-bottom: 2.6mm; }
+  .qsheet.xxcompact .qs-sec { margin-top: 4mm; }
+  .qsheet.xxcompact .qs-sec-h { margin-bottom: 2mm; min-height: 9mm; }
+  .qsheet.xxcompact .qs-grid { gap: 1.2mm; }
+  .qsheet.xxcompact .qs-svc { width: calc(50% - .6mm); min-height: 7.6mm; padding: .8mm 2.6mm; }
+  .qsheet.xxcompact .qs-svc.wide { width: 100%; }
+  .qsheet.xxcompact .qs-svc .qs-ico { width: 5.4mm; height: 5.4mm; }
+  .qsheet.xxcompact .qs-svc .qs-ico svg { width: 3.2mm; height: 3.2mm; }
+  .qsheet.xxcompact .qs-svc span { font-size: 7.4pt; line-height: 1.2; }
+  .qsheet.xxcompact .qs-foot { height: 24mm; }
 `;
 
 const QS_ICONS = {
@@ -2799,7 +2854,7 @@ function quoteSheetHtml(q, base = QUOTE_ASSETS) {
   const prizes = String(q.prizes_text || '').split('\n').map((s) => s.trim()).filter(Boolean);
   const longOnes = services.filter((s) => s.length > 60).length;
   const density = services.length + longOnes * 0.5 + (prizes.length ? 1.5 + prizes.length * 0.5 : 0);
-  const cls = density > 12 ? 'xcompact' : density > 8 ? 'compact' : '';
+  const cls = density > 19 ? 'xcompact xxcompact' : density > 12 ? 'xcompact' : density > 8 ? 'compact' : '';
   // Los textos largos ocupan la fila entera; si queda una tarjeta suelta al
   // final, también ocupa el ancho completo.
   let col = 0;
@@ -3170,6 +3225,7 @@ MODULES.presupuestos = async (content) => {
         </div>
         <div class="q-preview-col">
           <div class="muted" style="margin-bottom:6px">Vista previa del PDF</div>
+          <div class="warn hidden" id="q-overflow">Hay demasiados servicios para una página y el total queda tapado. Une o quita alguna viñeta antes de enviarlo.</div>
           <div class="q-preview" id="q-preview"></div>
         </div>
       </div>
@@ -3195,15 +3251,21 @@ MODULES.presupuestos = async (content) => {
 
     function recompute() {
       applyAutoQty();
+      const gen = buildQuoteServices(q, catalogByKey());
       if (!q.services_custom) {
-        const gen = buildQuoteServices(q, catalogByKey());
         q.services = gen.services;
         q.prizes_text = gen.prizes_text;
-        qs('#q-services').value = q.services.join('\n');
-        qs('#q-prizes').value = q.prizes_text;
+      } else if (lastGen) {
+        q.services = mergeQuoteServices(q.services || [], lastGen.items, gen.items);
+        q.prizes_text = mergeQuoteServices(String(q.prizes_text || '').split('\n'), lastGen.prizeItems, gen.prizeItems).join('\n').trim();
       }
+      lastGen = gen;
+      [['#q-services', (q.services || []).join('\n')], ['#q-prizes', q.prizes_text || '']].forEach(([sel, text]) => {
+        const box = qs(sel);
+        if (document.activeElement !== box && box.value !== text) box.value = text;
+      });
       qs('#q-services-mode').innerHTML = q.services_custom
-        ? 'Editado a mano · <a href="#" id="q-regen">volver a generarlas solas</a>'
+        ? 'Con textos tuyos · lo que añadas arriba se suma aquí · <a href="#" id="q-regen">rehacer desde el desglose</a>'
         : 'Se generan solas desde el desglose';
       const regen = qs('#q-regen');
       if (regen) regen.onclick = (e) => { e.preventDefault(); q.services_custom = false; markDirty(); recompute(); };
@@ -3240,12 +3302,15 @@ MODULES.presupuestos = async (content) => {
         </div>`;
     }
 
+    let lastGen = null;
     let previewTimer = null;
     function renderPreview() {
       clearTimeout(previewTimer);
       previewTimer = setTimeout(() => {
         preview.innerHTML = quoteSheetHtml(q);
         scalePreview();
+        const end = qs('.qs-note', preview) || qs('.qs-total', preview);
+        qs('#q-overflow').classList.toggle('hidden', end.getBoundingClientRect().bottom <= qs('.qs-foot', preview).getBoundingClientRect().top);
       }, 80);
     }
     function scalePreview() {

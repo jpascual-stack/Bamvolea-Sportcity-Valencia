@@ -30,8 +30,15 @@ se pueden añadir más adelante siguiendo el mismo patrón de módulos.
      (`quote_catalog`), presupuestos (`event_quotes`), plantilla de email
      `presupuesto_evento` y los tres últimos presupuestos enviados
      (GRUPPE, Power Electronics, CECOTEC) como historial.
+   - `0007_calendario_dos_clubes.sql` — segundo club (Family Sport Center),
+     calendario con reserva del 50 %, rol `consulta` (solo ve el calendario
+     de sus clubes) y pantalla «Equipo y accesos». Ejecútalo **antes** de
+     publicar la versión de la web que lo usa.
 3. En **Authentication > Users**, crea una cuenta para cada persona del
    equipo (email + contraseña).
+   Con `0007` ejecutado, el nombre, el permiso y los clubes de cada persona
+   se asignan desde la propia web: **Configuración > Equipo y accesos**. El
+   paso 4 solo hace falta para el primer administrador.
 4. En **Table Editor > profiles**, da de alta una fila por cada usuario:
    `id` (el UUID del usuario en Auth), `full_name`, `email`, `role`
    (`admin`, `front_desk`, `administracion`, `coordinacion`, `entrenador`,

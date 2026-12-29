@@ -168,7 +168,7 @@
   }
 
   /* Calendario de eventos */
-  .ev-clubs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 14px; overflow-x: auto; }
+  .ev-clubs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
   .ev-clubs button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 12px 18px; font-size: 16px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
   .ev-clubs button.active { color: var(--court-dark); border-bottom-color: var(--court); }
   .ev-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 14px; }
@@ -261,7 +261,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-accesos</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-eliminar</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -2153,7 +2153,8 @@ MODULES.eventos = async (content) => {
   const saved = (() => { try { return JSON.parse(localStorage.getItem('calView')) || {}; } catch { return {}; } })();
   let club = saved.club === 'todos' && clubs.length > 1 ? 'todos' : clubs.some((c) => c.id === saved.club) ? saved.club : (state.selectedClubId || clubs[0]?.id);
   let view = ['anio', 'mes', 'lista'].includes(saved.view) ? saved.view : 'anio';
-  let cursor = todayISO().slice(0, 7);
+  // El calendario arranca en 2027; a partir de ahí, en el mes actual.
+  let cursor = [todayISO().slice(0, 7), '2027-01'].sort()[1];
   let events = [];
   let loadedAt = 0;
 
@@ -2376,12 +2377,12 @@ MODULES.equipo = async (content) => {
         <div class="field" id="n-clubs"><label>Clubes que ve</label><div style="display:flex;gap:14px;flex-wrap:wrap;padding-top:8px">${clubBoxes([])}</div></div>
       </div>
       <button class="btn" id="n-save">Crear acceso</button></form>
-    <div class="card" style="overflow-x:auto"><h2>Personas con cuenta</h2><table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Qué puede hacer</th><th>Clubes</th><th></th></tr></thead><tbody>${data.map((u) => `<tr data-id="${u.id}">
+    <div class="card" style="overflow-x:auto;margin-top:16px"><h2>Personas con cuenta</h2><table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Qué puede hacer</th><th>Clubes</th><th></th></tr></thead><tbody>${data.map((u) => `<tr data-id="${u.id}">
       <td>${esc(u.email)}<br/><span class="muted">${u.role ? (u.last_sign_in_at ? `Último inicio de sesión ${fmtDate(new Date(u.last_sign_in_at))}` : 'Aún no ha entrado') : 'Sin acceso'}</span></td>
       <td><input class="u-name" aria-label="Nombre" value="${esc(u.full_name || '')}" style="min-width:140px" /></td>
       <td><select class="u-role" aria-label="Qué puede hacer" style="min-width:190px">${levels(u.role)}</select></td>
       <td class="u-clubs">${clubBoxes(u.club_ids)}</td>
-      <td style="white-space:nowrap"><button class="btn small u-save">${u.role ? 'Guardar' : 'Dar acceso'}</button> <button class="btn small secondary u-pass">Contraseña</button> ${u.role && u.id !== state.user.id ? '<button class="btn small secondary u-del">Quitar</button>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+      <td style="white-space:nowrap"><button class="btn small u-save">${u.role ? 'Guardar' : 'Dar acceso'}</button> <button class="btn small secondary u-pass">Contraseña</button> ${u.id !== state.user.id ? '<button class="btn small danger u-del">Eliminar</button>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
 
   const setUser = async (id, name, role, clubIds) => {
     const { error: e } = await supabase.rpc('admin_set_user', { p_id: id, p_name: name, p_role: role, p_clubs: clubIds });
@@ -2420,10 +2421,15 @@ MODULES.equipo = async (content) => {
     };
     const del = qs('.u-del', tr);
     if (del) del.onclick = async () => {
-      if (!confirm(`¿Quitar el acceso a ${u.full_name}? Dejará de ver el calendario en el momento.`)) return;
-      const { error: e } = await supabase.rpc('admin_remove_user', { p_id: u.id });
-      if (e) return toast(e.message, true);
-      toast('Acceso retirado.'); MODULES.equipo(content);
+      if (!confirm(`¿Eliminar la cuenta de ${u.full_name || u.email}? No podrá volver a entrar. Lo que haya hecho seguirá en Actividad.`)) return;
+      del.disabled = true;
+      // Primero se retira el permiso (corta el acceso y queda anotado); después se borra la cuenta.
+      try {
+        if (u.role) { const { error: e } = await supabase.rpc('admin_remove_user', { p_id: u.id }); if (e) throw new Error(e.message); }
+        await manageAccess({ action: 'eliminar', id: u.id });
+        toast('Cuenta eliminada.');
+      } catch (err) { toast(err.message, true); }
+      MODULES.equipo(content);
     };
   });
 };

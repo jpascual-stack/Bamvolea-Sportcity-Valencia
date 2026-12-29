@@ -261,7 +261,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-servicios</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-family</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -2709,6 +2709,10 @@ const QUOTE_SHEET_CSS = `
   .qs-sub { margin-top: 4.5mm; font-weight: 700; font-size: 11.5pt; color: #fff; letter-spacing: .04em; text-transform: uppercase; }
   .qs-logo { position: absolute; right: 16mm; top: 14mm; height: 20mm; }
 
+  .qs-plate { background: #fff; border-radius: 2.5mm; padding: 2mm 2.6mm; }
+  .qs-logo.qs-plate { height: 27mm; }
+  .qs-foot img.qs-plate { height: 21mm; padding: 1.4mm 2mm; }
+
   .qs-facts { position: relative; z-index: 2; margin: -9mm 16mm 0; display: flex; background: #fff; border-radius: 3mm; border: 1px solid #D5DDE9; overflow: hidden; }
   .qs-fact { flex: 1 1 0; padding: 4.4mm 4mm; display: flex; gap: 3mm; align-items: center; border-right: 1px solid var(--qs-line); }
   .qs-fact:first-child { flex-grow: 1.25; }
@@ -2791,6 +2795,8 @@ const QUOTE_SHEET_CSS = `
   .qsheet.xxcompact .qs-svc .qs-ico svg { width: 3.2mm; height: 3.2mm; }
   .qsheet.xxcompact .qs-svc span { font-size: 7.4pt; line-height: 1.2; }
   .qsheet.xxcompact .qs-foot { height: 24mm; }
+  .qsheet.xxcompact .qs-logo.qs-plate { height: 24mm; }
+  .qsheet.xxcompact .qs-foot img.qs-plate { height: 18mm; }
 `;
 
 const QS_ICONS = {
@@ -2848,6 +2854,12 @@ function quoteClubAddress(q) {
   return club?.address ? esc(club.address).replace(/\n/g, '<br/>') : QUOTE_CLUB_ADDRESS.replace(',<br/>', '<br/>');
 }
 
+// El logo de Family es azul oscuro: va sobre placa blanca para que se vea.
+function quoteLogo(q, base, cls = '') {
+  return clubHasVat(q.club_id) ? `<img class="${cls} qs-plate" src="${base}logo-family.png" alt="Family Sport Center" />`
+    : `<img class="${cls}" src="${base}logo-blanco.png" alt="Bamvolea Sportcity" />`;
+}
+
 function quoteSheetHtml(q, base = QUOTE_ASSETS) {
   const t = quoteTotals(q);
   const services = (q.services || []).map((s) => String(s).trim()).filter(Boolean);
@@ -2879,7 +2891,7 @@ function quoteSheetHtml(q, base = QUOTE_ASSETS) {
         <div class="qs-h1">Evento<span>Deportivo</span></div>
         <div class="qs-sub">${esc(q.title || 'Evento deportivo')}</div>
       </div>
-      <img class="qs-logo" src="${base}logo-blanco.png" alt="Bamvolea Sportcity" />
+      ${quoteLogo(q, base, 'qs-logo')}
       <div class="qs-stripe"><i></i></div>
     </div>
     <div class="qs-facts">${quoteFacts(q).map((f) => `<div class="qs-fact">${qsIcon(f.icon)}<div><small>${f.label}</small><strong>${esc(f.value)}</strong></div></div>`).join('')}</div>
@@ -2897,7 +2909,7 @@ function quoteSheetHtml(q, base = QUOTE_ASSETS) {
     </div>
     ${note ? `<div class="qs-note">${esc(/\.$/.test(note) ? note : note + '.')}</div>` : ''}
     <div class="qs-foot"><div class="qs-foot-line"></div>
-      <img src="${base}logo-blanco.png" alt="Bamvolea Sportcity" />
+      ${quoteLogo(q, base)}
       <div class="c">
         <div><b>Dirección</b>${quoteClubAddress(q)}</div>
         <div><b>Contacto</b>${esc(QUOTE_CONTACT.name)}<br/>${esc(QUOTE_CONTACT.email)}</div>

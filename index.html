@@ -261,7 +261,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-eliminar</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-iva</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -2563,6 +2563,10 @@ function quoteLineAmount(l) {
   if (l.unit === 'fijo') return p;
   return q * p;
 }
+// Sportcity factura exento (art. 20.1.13º); Family Sport Center, con IVA.
+const clubHasVat = (clubId) => /family/i.test(state.clubs.find((c) => c.id === clubId)?.name || '');
+const clubVatMode = (clubId) => (clubHasVat(clubId) ? 'mas_iva' : 'exento');
+
 function quoteTotals(q) {
   const subtotal = round2((q.lines || []).reduce((s, l) => s + quoteLineAmount(l), 0));
   const discount = round2(subtotal * (Number(q.discount_pct) || 0) / 100);
@@ -2953,7 +2957,7 @@ MODULES.presupuestos = async (content) => {
   }
   async function loadQuotes() {
     const { data, error } = await supabase.from('event_quotes')
-      .select('id, seq, club_id, title, company, event_date, date_label, participants, total, status, event_id, created_at, updated_at, sent_at')
+      .select('id, seq, club_id, vat_mode, title, company, event_date, date_label, participants, total, status, event_id, created_at, updated_at, sent_at')
       .order('created_at', { ascending: false });
     if (error) throw error;
     quotes = data || [];
@@ -3012,7 +3016,7 @@ MODULES.presupuestos = async (content) => {
         <td style="white-space:nowrap">${q.event_date ? fmtDate(q.event_date) : esc(q.date_label || '—')}</td>
         <td><a href="#presupuestos" class="qt-open" data-id="${q.id}"><b>${esc(q.company)}</b></a><br/><span class="muted">${esc(q.title)}${state.clubs.length > 1 ? ' · ' + esc(clubShort(state.clubs.find((c) => c.id === q.club_id))) : ''}</span></td>
         <td>${q.participants ?? ''}</td>
-        <td style="text-align:right;font-weight:700;white-space:nowrap">${fmtEur(q.total)}</td>
+        <td style="text-align:right;font-weight:700;white-space:nowrap">${fmtEur(q.total)}${q.vat_mode === 'mas_iva' ? ' + IVA' : ''}</td>
         <td><span class="pill" style="background:${st.color}1f;color:${st.color}">${st.label}</span>${q.event_id ? ' <span class="muted" title="Ya está en el calendario de eventos">📅</span>' : ''}</td>
         <td style="white-space:nowrap"><button class="btn small secondary qt-open" data-id="${q.id}">Abrir</button> ${state.profile.role === 'consulta_presupuestos' ? '' : `<button class="btn small secondary qt-dup" data-id="${q.id}" title="Crear uno nuevo a partir de este">Duplicar</button>`}</td>
       </tr>`;
@@ -3040,7 +3044,7 @@ MODULES.presupuestos = async (content) => {
       title: 'EVENTO DEPORTIVO', company: '', contact_name: '', contact_email: '', contact_phone: '',
       event_date: null, date_label: '', participants: null,
       lines: [], services: [], services_custom: false, prizes_text: '',
-      discount_pct: 0, total_override: null, vat_mode: 'exento', client_logo: null,
+      discount_pct: 0, total_override: null, vat_mode: clubVatMode(state.selectedClubId), client_logo: null,
       status: 'borrador', notes: '', _autoTitle: true, _autoDate: true,
     });
   }
@@ -3068,6 +3072,9 @@ MODULES.presupuestos = async (content) => {
     q.lines = q.lines || [];
     q._autoTitle = q._autoTitle ?? (!q.title || q.title === `EVENTO DEPORTIVO ${String(q.company || '').toUpperCase()}`.trim());
     q._autoDate = q._autoDate ?? (!q.date_label || q.date_label === quoteDateLabel(q.event_date));
+    // Un borrador de Family nunca puede salir como exento.
+    const vatFixed = q.status === 'borrador' && clubHasVat(q.club_id) && q.vat_mode === 'exento';
+    if (vatFixed) q.vat_mode = 'mas_iva';
     let dirty = false;
     const isNew = !q.id;
 
@@ -3138,7 +3145,7 @@ MODULES.presupuestos = async (content) => {
               <div class="field"><label>Descuento %</label><input type="number" step="any" min="0" max="100" id="q-discount" value="${Number(q.discount_pct) || ''}" /></div>
               <div class="field"><label>Precio cerrado (opcional)</label><input type="number" step="any" min="0" id="q-override" value="${q.total_override ?? ''}" placeholder="Usa el calculado" /></div>
               <div class="field"><label>IVA</label><select id="q-vat">
-                <option value="exento" ${q.vat_mode === 'exento' ? 'selected' : ''}>Exento (art. 20.1.13º)</option>
+                <option value="exento" ${q.vat_mode === 'exento' ? 'selected' : ''} ${clubHasVat(q.club_id) ? 'disabled' : ''}>Exento (art. 20.1.13º)</option>
                 <option value="mas_iva" ${q.vat_mode === 'mas_iva' ? 'selected' : ''}>Precio + 21% IVA</option>
                 <option value="iva_incluido" ${q.vat_mode === 'iva_incluido' ? 'selected' : ''}>IVA incluido</option>
                 <option value="ninguno" ${q.vat_mode === 'ninguno' ? 'selected' : ''}>Sin nota de IVA</option>
@@ -3323,7 +3330,12 @@ MODULES.presupuestos = async (content) => {
       ['#q-services', (v) => { q.services = v.split('\n'); q.services_custom = true; }],
       ['#q-prizes', (v) => { q.prizes_text = v; q.services_custom = true; }],
     ];
-    if (qs('#q-club')) bindings.push(['#q-club', (v) => { q.club_id = v; }]);
+    if (qs('#q-club')) bindings.push(['#q-club', (v) => {
+      q.club_id = v; q.vat_mode = clubVatMode(v);
+      qs('#q-vat').value = q.vat_mode;
+      qs('#q-vat option[value=exento]').disabled = clubHasVat(v);
+      toast(clubHasVat(v) ? 'Family factura con IVA: aplicado precio + 21 %.' : 'Sportcity factura exento de IVA: aplicado.');
+    }]);
     bindings.forEach(([sel, fn]) => {
       const input = qs(sel);
       input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => { fn(input.value); markDirty(); recompute(); });
@@ -3532,6 +3544,7 @@ MODULES.presupuestos = async (content) => {
     window.onbeforeunload = () => (dirty && document.body.contains(preview) ? true : undefined);
     renderLines();
     if (!isNew) setClean();
+    if (vatFixed && !isNew && !readOnly) markDirty();
     if (readOnly) {
       qsa('input, select, textarea', content).forEach((i) => { i.disabled = true; });
       ['#q-save', '#q-email', '#q-to-event', '#q-dup', '#q-del', '#q-add', '#q-logo-del', '#q-services-mode'].forEach((b) => qs(b)?.classList.add('hidden'));

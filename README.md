@@ -30,8 +30,16 @@ se pueden añadir más adelante siguiendo el mismo patrón de módulos.
      (`quote_catalog`), presupuestos (`event_quotes`), plantilla de email
      `presupuesto_evento` y los tres últimos presupuestos enviados
      (GRUPPE, Power Electronics, CECOTEC) como historial.
+   - `0007_calendario_dos_clubes.sql` — segundo club (Family Sport Center),
+     calendario con reserva del 50 %, rol `consulta` (solo ve el calendario
+     de sus clubes) y pantalla «Equipo y accesos». Ejecútalo **antes** de
+     publicar la versión de la web que lo usa.
 3. En **Authentication > Users**, crea una cuenta para cada persona del
    equipo (email + contraseña).
+   Con `0007` ejecutado y la función `gestionar-accesos` creada, todo esto se
+   hace desde la web: **Configuración > Equipo y accesos** (correo,
+   contraseña, permiso y clubes). Los pasos 3 y 4 solo hacen falta para el
+   primer administrador.
 4. En **Table Editor > profiles**, da de alta una fila por cada usuario:
    `id` (el UUID del usuario en Auth), `full_name`, `email`, `role`
    (`admin`, `front_desk`, `administracion`, `coordinacion`, `entrenador`,
@@ -49,11 +57,13 @@ se pueden añadir más adelante siguiendo el mismo patrón de módulos.
 
 ## 2. Desplegar las Edge Functions
 
-Desde el dashboard de Supabase (**Edge Functions**), crea dos funciones y
+Desde el dashboard de Supabase (**Edge Functions**), crea tres funciones y
 pega el contenido de:
 
 - `supabase/functions/send-email/index.ts` → nómbrala `send-email`.
 - `supabase/functions/playtomic-proxy/index.ts` → nómbrala `playtomic-proxy`.
+- `supabase/functions/gestionar-accesos/index.ts` → nómbrala
+  `gestionar-accesos` (no necesita secrets).
 
 (También puedes usar `supabase functions deploy send-email` /
 `playtomic-proxy` con la CLI si la tienes instalada — no es obligatorio.)

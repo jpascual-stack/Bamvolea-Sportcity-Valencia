@@ -167,6 +167,86 @@
     .q-preview-col { position: static; max-width: 520px; }
   }
 
+  /* Calendario de eventos */
+  .ev-clubs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 14px; overflow-x: auto; }
+  .ev-clubs button { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 12px 18px; font-size: 16px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .ev-clubs button.active { color: var(--court-dark); border-bottom-color: var(--court); }
+  .ev-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 14px; }
+  .ev-bar .tabs { margin: 0; }
+  .ev-bar #ev-search { width: 210px; flex: 1 1 170px; max-width: 280px; }
+  .ev-bar select { width: auto; }
+  .ev-nav { display: flex; gap: 6px; align-items: center; }
+  .ev-nav b { min-width: 60px; text-align: center; font-size: 17px; }
+  .ev-only { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 14px; color: var(--text); }
+  .ev-only input { width: auto; }
+  .ev-mini ul { list-style: none; margin: 0; padding: 2px 8px 10px; }
+  .ev-mini li button { display: grid; grid-template-columns: 12px 42px minmax(0, 1fr); gap: 7px; width: 100%; text-align: left; border: 0; background: none; padding: 4px 2px; font-size: 13px; line-height: 1.3; color: var(--text); border-radius: 5px; }
+  .ev-mini li button:hover { background: var(--court-light); }
+  .ev-mini li i { width: 12px; height: 12px; border-radius: 3px; margin-top: 2px; }
+  .ev-mini li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .act { display: grid; grid-template-columns: 120px 170px minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .act small { display: block; font-size: 13px; overflow-wrap: anywhere; }
+  @media (max-width: 780px) { .act { grid-template-columns: 1fr; } }
+  .ev-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin-bottom: 12px; }
+  .ev-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .ev-key .pre { background: repeating-linear-gradient(135deg, #5d688266 0 3px, #5d688222 3px 6px); box-shadow: inset 0 0 0 1px #5d6882; }
+  .ev-year { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+  .ev-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; align-items: start; }
+  .ev-mini { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .ev-mini-h { width: 100%; border: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: 14px; padding: 8px; }
+  .ev-mini-h:first-letter { text-transform: uppercase; }
+  .ev-mini .g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 8px; }
+  .ev-mini .g > * { aspect-ratio: 1; display: grid; place-items: center; font-size: 13px; border: 0; background: none; border-radius: 6px; padding: 0; color: var(--text); }
+  .ev-mini .h { color: var(--text-muted); font-weight: 600; aspect-ratio: auto; font-size: 12px; }
+  .ev-mini .we { background: #f3f5f9; }
+  .ev-mini [data-day][style] { font-weight: 700; }
+  .ev-mini [data-day]:hover { outline: 2px solid var(--court); }
+  .ev-mini .today { outline: 2px solid var(--navy); outline-offset: -1px; }
+  .ev-row { display: grid; grid-template-columns: 150px minmax(0, 1.4fr) minmax(0, 1.2fr) auto; gap: 14px; width: 100%; text-align: left; border: 0; background: none; padding: 11px 6px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 14px; align-items: center; }
+  .ev-row:last-child { border-bottom: 0; }
+  .ev-row:hover { background: #f7f9fd; }
+  .ev-row small { display: block; color: var(--text-muted); font-size: 13px; }
+  .ev-row .t { overflow-wrap: anywhere; }
+  .ev-row .t b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 7px; }
+  .ev-row .s i { font-style: normal; font-size: 12px; background: var(--court-light); border-radius: 5px; padding: 2px 7px; margin: 0 4px 3px 0; display: inline-block; }
+  .ev-row.cancelado .t b { text-decoration: line-through; }
+  .ev-row.compact { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  .ev-row.compact .d { grid-column: 1; font-size: 13px; color: var(--text-muted); }
+  .ev-row.compact .d small { display: inline; margin-left: 6px; }
+  .ev-row.compact .t { grid-column: 1; }
+  .ev-row.compact .p { grid-column: 2; grid-row: 1 / 3; }
+  .ev-group { margin-bottom: 18px; }
+  .ev-group .card { padding: 4px 10px; }
+  .ev-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .ev-month > .h { background: var(--navy); color: #fff; font-size: 13px; font-weight: 600; padding: 8px; text-align: center; }
+  .ev-month .cell, .ev-month .void { background: #fff; min-height: 112px; padding: 5px; }
+  .ev-month .void { background: #f8f9fc; }
+  .ev-month .we { background: #f7f9fd; }
+  .ev-month .n { border: 0; background: none; font-weight: 700; padding: 3px 7px; border-radius: 6px; color: var(--text); }
+  .ev-month .n span { display: none; }
+  .ev-month .today .n { background: var(--navy); color: #fff; }
+  .ev-month .chip { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; padding: 5px 7px; margin-top: 4px; background: var(--c); color: var(--f); font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+  .ev-month .chip small { display: block; font-size: 12px; }
+  .ev-month .chip.tentativo { color: var(--navy); background: color-mix(in srgb, var(--c) 12%, #fff); box-shadow: inset 0 0 0 1.5px var(--c); }
+  .ev-month .chip.cancelado { background: #eee; color: #555; text-decoration: line-through; }
+  .ev-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 18px; margin: 0 0 18px; }
+  .ev-facts dt { font-size: 12px; color: var(--text-muted); font-weight: 600; } .ev-facts dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; }
+  .ev-services { margin: 0 0 16px; } .ev-services span { display: inline-block; background: var(--court-light); color: var(--court-dark); font-weight: 600; border-radius: 6px; padding: 5px 10px; margin: 0 6px 6px 0; }
+  .ev-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 12px; margin-bottom: 12px; }
+  .ev-checks label { font-size: 14px; font-weight: 500; color: var(--text); padding: 5px 0; margin: 0; } .ev-checks input { width: auto; }
+  .ev-4 > * { min-width: 130px; }
+  .ev-deposit { background: var(--court-light); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+  .ev-deposit p { margin: 0 0 8px; font-size: 14px; }
+  @media (max-width: 1150px) { .ev-year { grid-template-columns: 1fr; } .ev-year aside { order: -1; } }
+  @media (max-width: 780px) {
+    .ev-row { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; } .ev-row .d, .ev-row .t, .ev-row .s { grid-column: 1; } .ev-row .p { grid-column: 2; grid-row: 1; }
+    .ev-row .d small { display: inline; margin-left: 6px; }
+    .ev-months { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .ev-month { display: block; background: none; border: 0; } .ev-month > .h, .ev-month .void, .ev-month .none { display: none; }
+    .ev-month .cell { min-height: 0; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; padding: 8px; } .ev-month .n span { display: inline; }
+    .modal-backdrop { padding: 12px 10px; }
+  }
+
   @media (max-width: 780px) {
     #app.active { flex-direction: column; }
     #sidebar { width: 100%; }
@@ -181,7 +261,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-15-eventos</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-accesos</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -216,6 +296,7 @@
     <div class="user-box">
       <div id="user-name">-</div>
       <div class="muted" id="user-role" style="color:rgba(255,255,255,.6)">-</div>
+      <div style="font-size:12px;line-height:1.35;color:rgba(255,255,255,.6);margin:4px 0 8px">La actividad de esta cuenta queda registrada.</div>
       <button class="btn secondary small" id="logout-btn">Cerrar sesión</button>
     </div>
   </div>
@@ -248,9 +329,7 @@ const CLUB_BRAND = 'Bamvolea Sportcity Valencia';
 // Email del proveedor externo (ej. catering) a avisar cuando se marca esa
 // opción al crear un evento. Déjalo vacío para desactivar el aviso.
 const EVENTOS_PROVEEDOR_EMAIL = window.EVENTOS_PROVEEDOR_EMAIL || '';
-const CATEGORIA_COLORS = {
-  'Torneo externo': '#6a4fd8', 'Alquiler empresa': '#2b67ed', 'Actividad puntual': '#e08a1e', 'Otro': '#5d6882',
-};
+const EVENT_TYPES = ['Empresa', 'Federación', 'Liga o circuito', 'Asociación', 'Privado', 'Club', 'Otro'];
 // Playtomic devuelve en el mismo feed partidos entre socios (OPEN_MATCH,
 // REGULAR_BOOKING), clases y cursos de academia (COURSE_CLASS), clases
 // particulares (PRIVATE_CLASS) y torneos mezclados. Confirmado contra una
@@ -423,17 +502,20 @@ const NAV = [
 // pero queda oculto e inaccesible. Poner a false para recuperar el CRM completo.
 const EVENTS_ONLY = true;
 const EVENTS_NAV = [
-  { key: 'eventos', title: 'Eventos', roles: ['admin','coordinacion','direccion','front_desk'], items: [
-    { key: 'presupuestos', label: 'Presupuestos' },
+  { key: 'eventos', title: 'Eventos', roles: ['admin','coordinacion','direccion','front_desk','consulta','consulta_presupuestos'], items: [
     { key: 'eventos', label: 'Calendario de eventos' },
+    { key: 'presupuestos', label: 'Presupuestos', roles: ['admin','coordinacion','direccion','front_desk','consulta_presupuestos'] },
   ]},
   { key: 'config', title: 'Configuración', roles: ['admin','direccion','administracion'], items: [
     { key: 'plantillas', label: 'Plantillas de email' },
+    { key: 'equipo', label: 'Equipo y accesos', roles: ['admin'] },
+    { key: 'actividad', label: 'Actividad', roles: ['admin'] },
   ]},
 ];
 
 function navVisibleFor(role) {
-  return (EVENTS_ONLY ? EVENTS_NAV : NAV).filter((b) => b.roles === 'all' || b.roles.includes(role));
+  return (EVENTS_ONLY ? EVENTS_NAV : NAV).filter((b) => b.roles === 'all' || b.roles.includes(role))
+    .map((b) => ({ ...b, items: b.items.filter((it) => !it.roles || it.roles.includes(role)) }));
 }
 
 function allowedKeys() {
@@ -471,6 +553,8 @@ async function router() {
     if (!allowed.includes(key)) key = allowed[0];
   }
   qsa('#nav-blocks a').forEach((a) => a.classList.toggle('active', a.dataset.key === key));
+  // El calendario lleva sus propias pestañas de club.
+  qs('#sidebar .club-select').classList.toggle('hidden', key === 'eventos' || qs('#club-selector').options.length <= 1);
   content.innerHTML = '<p class="muted">Cargando…</p>';
   const mod = MODULES[key] || MODULES.guia;
   try {
@@ -555,6 +639,7 @@ async function bootstrapApp() {
 
   qs('#user-name').textContent = profile.full_name;
   qs('#user-role').textContent = ROLE_LABEL[profile.role] || profile.role;
+  supabase.rpc('log_visit', {}).then(() => {}, () => {});
   renderNav();
   qs('#login-screen').classList.add('hidden');
   qs('#app').classList.add('active');
@@ -564,7 +649,7 @@ async function bootstrapApp() {
 
 const ROLE_LABEL = {
   admin: 'Administrador/a', front_desk: 'Recepción', administracion: 'Administración',
-  coordinacion: 'Coordinación', entrenador: 'Entrenador/a', direccion: 'Dirección',
+  coordinacion: 'Coordinación', entrenador: 'Entrenador/a', direccion: 'Dirección', consulta: 'Solo calendario', consulta_presupuestos: 'Calendario y presupuestos',
 };
 
 supabase.auth.onAuthStateChange((event) => {
@@ -1830,149 +1915,398 @@ async function renderTrainerDashboardInto(box, rpc) {
   }
 }
 
-// ---------- EVENTOS (siempre global, todos los clubs) ----------
-MODULES.eventos = async (content) => {
-  content.innerHTML = `
-    <div class="content-header"><h1>Eventos — todos los clubs</h1>
-      <div><button class="btn secondary" id="ev-mass-email">Email masivo</button><button class="btn" id="ev-new">+ Evento</button></div>
-    </div>
-    <div class="tabs" id="ev-tabs"><button class="active" data-v="dia">Día</button><button data-v="semana">Semana</button><button data-v="mes">Mes</button><button data-v="anio">Año</button><button data-v="listado">Listado</button></div>
-    <div class="row" id="ev-filters">
-      <div class="field"><label>Club</label><select id="ev-f-club"><option value="">Todos</option>${state.clubs.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
-      <div class="field"><label>Categoría</label><select id="ev-f-cat"><option value="">Todas</option>${Object.keys(CATEGORIA_COLORS).map((c) => `<option value="${c}">${c}</option>`).join('')}</select></div>
-      <div class="field"><label>Estado</label><select id="ev-f-status"><option value="">Todos</option><option>tentativo</option><option>confirmado</option><option>cancelado</option></select></div>
-    </div>
-    <div id="ev-body"><p class="muted">Cargando…</p></div>
-  `;
-  let view = 'listado';
-  let events = [];
-  await load();
+// ---------- EVENTOS: CALENDARIO DE LOS DOS CLUBES ----------
+const EVENT_STATUS = {
+  confirmado: { label: 'Confirmado', color: '#12924a' },
+  tentativo: { label: 'Pre-reserva', color: '#b45309' },
+  cancelado: { label: 'Cancelado', color: '#d23b3b' },
+};
+const DEPOSIT_LABEL = {
+  pendiente: 'Pre-reserva: falta confirmar', pagado: 'Confirmada: 50 % pagado',
+  convenio: 'Confirmada: convenio, paga después', no_aplica: 'Confirmada: evento propio o federación',
+  sin_registro: 'Evento anterior al calendario nuevo',
+};
+const EVENT_SERVICES = {
+  catering: 'Catering', gestion: 'Gestión del evento', bolas: 'Bolas', premios: 'Premios', palas: 'Palas',
+  monitores: 'Monitores', actividades: 'Actividades dirigidas', dj: 'DJ', sala: 'Sala', montaje: 'Montaje / lonas',
+};
+const EVENT_EDIT_ROLES = ['admin', 'coordinacion', 'direccion'];
+const canEditEvents = () => EVENT_EDIT_ROLES.includes(state.profile?.role);
+const canSeeQuotes = () => allowedKeys().includes('presupuestos');
+const myClubs = () => (state.profile.role === 'admin' ? state.clubs : state.clubs.filter((c) => state.profile.club_ids.includes(c.id)));
+const clubShort = (c) => String(c?.name || '').replace(/^Bamvolea\s+/i, '');
+const calendarReady = () => state.clubs.some((c) => 'address' in c); // columna de la migración 0007
+const evEnd = (e) => (e.end_date && e.end_date > e.date ? e.end_date : e.date);
+const evTitle = (e) => e.title || e.company;
+// Un color por organizador: dos eventos distintos del mismo mes no lo comparten
+// y el mismo organizador lo mantiene todo el año. [fondo, texto]
+const EVENT_PALETTE = [['#064cea', '#fff'], ['#ffd21f', '#06122b'], ['#c62828', '#fff'], ['#12803f', '#fff'], ['#22c3e6', '#06122b'], ['#7c4a21', '#fff'],
+  ['#ff8f1f', '#06122b'], ['#0b2a6b', '#fff'], ['#e0356f', '#fff'], ['#9bd32f', '#06122b'], ['#5d6b80', '#fff'], ['#0b7a70', '#fff']];
+let eventColors = {};
+const evOwner = (e) => String(e.company || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const evTone = (e) => EVENT_PALETTE[eventColors[evOwner(e)] ?? 10];
+const evColor = (e) => evTone(e)[0];
+function assignEventColors(events) {
+  const months = {}; // organizador -> meses en los que tiene eventos
+  events.filter((e) => e.status !== 'cancelado').forEach((e) => {
+    const set = (months[evOwner(e)] ??= new Set());
+    set.add(e.date.slice(0, 7)); set.add(evEnd(e).slice(0, 7));
+  });
+  const used = {}; // mes -> colores ocupados
+  eventColors = {};
+  Object.entries(months).forEach(([who, ms]) => {
+    const start = [...who].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % EVENT_PALETTE.length;
+    const clash = (i) => [...ms].filter((m) => used[m]?.has(i)).length;
+    const order = EVENT_PALETTE.map((_, k) => (start + k) % EVENT_PALETTE.length);
+    const pick = order.reduce((best, i) => (clash(i) < clash(best) ? i : best), order[0]);
+    eventColors[who] = pick;
+    ms.forEach((m) => (used[m] ??= new Set()).add(pick));
+  });
+}
+function addDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDate(d); }
+function evDates(e) {
+  const o = { weekday: 'short', day: 'numeric', month: 'short' };
+  const f = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', o);
+  return evEnd(e) === e.date ? f(e.date) : `${f(e.date)} – ${f(evEnd(e))}`;
+}
+function evHours(e) {
+  if (e.start_hour && e.end_hour) return `${e.start_hour} – ${e.end_hour}`;
+  if (e.start_hour) return `Desde las ${e.start_hour}`;
+  if (e.end_hour) return `Hasta las ${e.end_hour}`;
+  return 'Horario por definir';
+}
+const evCourts = (e) => [e.num_courts ? `${e.num_courts} pista${e.num_courts === 1 ? '' : 's'}` : '', e.courts_detail || ''].filter(Boolean).join(' · ');
+const evServices = (e) => Object.keys(EVENT_SERVICES).filter((k) => e.extras?.[k]).map((k) => EVENT_SERVICES[k]);
+const statusPill = (e) => { const s = EVENT_STATUS[e.status] || EVENT_STATUS.tentativo; return `<span class="pill" style="background:${s.color}1a;color:${s.color}">${s.label}</span>`; };
 
-  qsa('#ev-tabs button').forEach((b) => b.onclick = () => { view = b.dataset.v; qsa('#ev-tabs button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); render(); });
-  qsa('#ev-filters select').forEach((s) => s.onchange = render);
-  qs('#ev-new').onclick = () => openEventForm();
-  qs('#ev-mass-email').onclick = () => openEventMassEmail(filtered());
+// Eventos del mismo club que coinciden en algún día y hora con `x`. Sin
+// horario se cuenta como día completo, para no dar por libre algo dudoso.
+function eventClashes(x, events) {
+  const s = x.start_hour || '00:00', f = x.end_hour || '24:00';
+  return events.filter((e) => e.id !== x.id && e.club_id === x.club_id && e.status !== 'cancelado'
+    && e.date <= evEnd(x) && evEnd(e) >= x.date
+    && (e.start_hour || '00:00') < f && (e.end_hour || '24:00') > s);
+}
+// Pistas ocupadas a la vez, en el peor momento de los días de `x`.
+function peakCourts(x, clashes) {
+  let peak = 0;
+  for (let d = x.date, i = 0; d <= evEnd(x) && i < 60; d = addDays(d, 1), i++) {
+    const day = clashes.filter((e) => e.date <= d && evEnd(e) >= d);
+    [x, ...day].forEach((p) => {
+      const at = p === x ? (x.start_hour || '00:00') : [p.start_hour || '00:00', x.start_hour || '00:00'].sort()[1];
+      const sum = day.filter((e) => (e.start_hour || '00:00') <= at && (e.end_hour || '24:00') > at).reduce((n, e) => n + (e.num_courts || 0), 0);
+      peak = Math.max(peak, sum + (x.num_courts || 0));
+    });
+  }
+  return peak;
+}
+
+function openEventDetail(e, { onEdit, onPaid } = {}) {
+  const club = state.clubs.find((c) => c.id === e.club_id);
+  const services = evServices(e);
+  const facts = [
+    ['Fecha', evDates(e)], ['Horario', evHours(e)], ['Pistas', evCourts(e) || 'Por definir'],
+    ['Asistentes', e.participants || 'Por definir'], ['Club', clubShort(club)], ['Tipo', e.category],
+  ];
+  const contact = [e.contact_name, e.contact_phone, e.contact_email].filter(Boolean);
+  const modal = openModal(evTitle(e), `
+    <p style="margin:-4px 0 12px">${statusPill(e)} ${e.title && e.title !== e.company ? `<span class="muted">${esc(e.company)}</span>` : ''}</p>
+    <dl class="ev-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <h3>Qué lleva</h3>
+    <p class="ev-services">${services.map((s) => `<span>${esc(s)}</span>`).join('') || '<em class="muted">Sin servicios marcados.</em>'}</p>
+    ${e.notes ? `<h3>Notas para el equipo</h3><p style="white-space:pre-line;margin-top:0">${esc(e.notes)}</p>` : ''}
+    ${contact.length ? `<h3>Contacto</h3><p style="margin-top:0">${contact.map(esc).join(' · ')}</p>` : ''}
+    ${canEditEvents() ? `<p class="muted">${DEPOSIT_LABEL[e.deposit_status] || ''}${e.deposit_paid_on ? ` el ${fmtDate(e.deposit_paid_on)}` : ''}${e.extras?.presupuesto ? ` · Presupuesto ${esc(e.extras.presupuesto)}` : ''}</p>
+      <div class="q-actions">${e.status === 'tentativo' && onPaid ? '<button class="btn" id="ed-paid">Confirmar reserva</button>' : ''}
+      ${onEdit ? '<button class="btn secondary" id="ed-edit">Editar</button>' : ''}</div>` : ''}
+  `, { wide: true });
+  const edit = qs('#ed-edit', modal); if (edit) edit.onclick = () => { modal.remove(); onEdit(e); };
+  const paid = qs('#ed-paid', modal); if (paid) paid.onclick = () => { modal.remove(); onPaid(e); };
+}
+
+// Alta y edición. La usan el calendario y el botón del presupuesto (draft).
+function openEventEditor({ ev = null, draft = {}, events = [], onSaved }) {
+  const v = { status: 'tentativo', deposit_status: 'pendiente', category: 'Empresa', extras: {}, num_courts: 0, ...draft, ...(ev || {}) };
+  const clubs = myClubs();
+  const modal = openModal(ev ? 'Editar evento' : 'Nuevo evento', `
+    <div class="row">
+      <div class="field"><label for="e-club">Club</label><select id="e-club">${clubs.map((c) => `<option value="${c.id}" ${v.club_id === c.id ? 'selected' : ''}>${esc(clubShort(c))}</option>`).join('')}</select></div>
+      <div class="field"><label for="e-cat">Tipo</label><select id="e-cat">${[...new Set([...EVENT_TYPES, v.category])].map((c) => `<option ${v.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="e-company">Empresa / organizador *</label><input id="e-company" value="${esc(v.company || '')}" /></div>
+      <div class="field"><label for="e-title">Nombre del evento (opcional)</label><input id="e-title" value="${esc(v.title || '')}" /></div>
+    </div>
+    <div class="row ev-4">
+      <div class="field"><label for="e-date">Fecha *</label><input type="date" id="e-date" value="${v.date || ''}" /></div>
+      <div class="field"><label for="e-end-date">Hasta (si dura varios días)</label><input type="date" id="e-end-date" value="${v.end_date && v.end_date !== v.date ? v.end_date : ''}" /></div>
+      <div class="field"><label for="e-start">Hora inicio</label><input type="time" id="e-start" value="${esc(v.start_hour || '')}" /></div>
+      <div class="field"><label for="e-end">Hora fin</label><input type="time" id="e-end" value="${esc(v.end_hour === '24:00' ? '23:59' : v.end_hour || '')}" /></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="e-courts">Nº de pistas</label><input type="number" min="0" id="e-courts" value="${v.num_courts || ''}" /></div>
+      <div class="field"><label for="e-courts-detail">Cuáles</label><input id="e-courts-detail" value="${esc(v.courts_detail || '')}" placeholder="Ej. Indoor 3 a 16" /></div>
+      <div class="field"><label for="e-pax">Asistentes</label><input type="number" min="0" id="e-pax" value="${v.participants ?? ''}" /></div>
+    </div>
+    <div id="e-clash" aria-live="polite"></div>
+    <label>Qué lleva</label>
+    <div class="ev-checks">${Object.entries(EVENT_SERVICES).map(([k, l]) => `<label><input type="checkbox" data-svc="${k}" ${v.extras?.[k] ? 'checked' : ''}/> ${l}</label>`).join('')}</div>
+    <div class="field"><label for="e-notes">Notas para recepción, restaurante y resto del equipo</label><textarea id="e-notes" rows="3" placeholder="Ej. Comida a las 14:15 para 80, dos vegetarianos">${esc(v.notes || '')}</textarea></div>
+    <div class="row">
+      <div class="field"><label for="e-contact-name">Contacto</label><input id="e-contact-name" value="${esc(v.contact_name || '')}" /></div>
+      <div class="field"><label for="e-contact-phone">Teléfono</label><input id="e-contact-phone" value="${esc(v.contact_phone || '')}" /></div>
+      <div class="field"><label for="e-contact-email">Email</label><input type="email" id="e-contact-email" value="${esc(v.contact_email || '')}" /></div>
+    </div>
+    <div class="ev-deposit">
+      <div class="row">
+        <div class="field"><label for="e-deposit">¿Está confirmada la reserva?</label><select id="e-deposit">
+          ${['pendiente', 'pagado', 'convenio', 'no_aplica', ...(v.deposit_status === 'sin_registro' ? ['sin_registro'] : [])].map((k) => `<option value="${k}">${DEPOSIT_LABEL[k]}</option>`).join('')}
+        </select></div>
+        <div class="field" id="e-paid-wrap"><label for="e-paid-on">Fecha del pago</label><input type="date" id="e-paid-on" value="${v.deposit_paid_on || todayISO()}" /></div>
+      </div>
+      <p id="e-result"></p>
+      ${ev ? `<label style="font-weight:500"><input type="checkbox" id="e-cancel" style="width:auto" ${v.status === 'cancelado' ? 'checked' : ''}/> Evento cancelado (libera la fecha)</label>` : ''}
+    </div>
+    <div class="q-actions"><button class="btn" id="e-save">Guardar</button>${ev ? '<button class="btn danger small" id="e-del">Eliminar</button>' : ''}</div>
+  `, { wide: true });
+  const $ = (id) => qs('#' + id, modal);
+  $('e-deposit').value = v.deposit_status;
+
+  const read = () => ({
+    club_id: $('e-club').value, category: $('e-cat').value,
+    company: $('e-company').value.trim(), title: $('e-title').value.trim() || null,
+    date: $('e-date').value, end_date: $('e-end-date').value || null,
+    start_hour: $('e-start').value, end_hour: $('e-end').value,
+    num_courts: Number($('e-courts').value) || 0, courts_detail: $('e-courts-detail').value.trim() || null,
+    participants: Number($('e-pax').value) || null, notes: $('e-notes').value.trim() || null,
+    contact_name: $('e-contact-name').value.trim() || null, contact_email: $('e-contact-email').value.trim() || null, contact_phone: $('e-contact-phone').value.trim() || null,
+    deposit_status: $('e-deposit').value,
+    deposit_paid_on: $('e-deposit').value === 'pagado' ? $('e-paid-on').value || todayISO() : null,
+    status: $('e-cancel')?.checked ? 'cancelado' : $('e-deposit').value === 'pendiente' ? 'tentativo' : 'confirmado',
+    extras: { ...(v.extras || {}), ...Object.fromEntries(qsa('[data-svc]', modal).map((c) => [c.dataset.svc, c.checked])) },
+  });
+  const clash = (p) => {
+    if (!p.date || p.status === 'cancelado') return { list: [], over: 0, cap: 0 };
+    const x = { ...p, id: ev?.id };
+    const list = eventClashes(x, events);
+    const cap = state.clubs.find((c) => c.id === p.club_id)?.num_courts || 0;
+    return { list, cap, peak: peakCourts(x, list), over: cap ? peakCourts(x, list) - cap : 0 };
+  };
+  const refresh = () => {
+    const p = read(), c = clash(p);
+    $('e-paid-wrap').classList.toggle('hidden', p.deposit_status !== 'pagado');
+    $('e-result').innerHTML = p.status === 'cancelado' ? 'Se quedará como <b>cancelado</b>.' : p.status === 'confirmado'
+      ? 'La fecha quedará <b>bloqueada y confirmada</b> para todo el equipo.' : 'Se verá como <b>pre-reserva</b>. La fecha se confirma con el 50 % pagado o si el cliente tiene convenio.';
+    $('e-clash').innerHTML = c.list.length ? `<div class="${c.over > 0 ? 'warn' : 'tip'}"><b>${c.over > 0 ? `No caben: harían falta ${c.peak} pistas y el club tiene ${c.cap}.` : 'Coincide con:'}</b>
+      ${c.list.map((e) => `<br/>${esc(evTitle(e))}, ${evDates(e)}, ${evHours(e)}, ${e.num_courts ? evCourts(e) : 'pistas sin definir'}`).join('')}</div>`
+      : c.over > 0 ? `<div class="warn">El club tiene ${c.cap} pistas.</div>` : '';
+  };
+  modal.addEventListener('input', refresh);
+  refresh();
+
+  $('e-save').onclick = async () => {
+    const p = read();
+    if (!p.company || !p.date) return toast('Empresa y fecha son obligatorias.', true);
+    if (p.end_date && p.end_date < p.date) return toast('La fecha final es anterior a la inicial.', true);
+    if (p.start_hour && p.end_hour && p.end_hour <= p.start_hour) return toast('La hora de fin debe ser posterior a la de inicio.', true);
+    const c = clash(p);
+    if (c.over > 0 && !confirm(`Faltan ${c.over} pistas para este evento con lo que ya hay reservado. ¿Guardar igualmente?`)) return;
+    $('e-save').disabled = true;
+    const res = ev ? await supabase.from('events').update(p).eq('id', ev.id).select().single()
+      : await supabase.from('events').insert(p).select().single();
+    if (res.error) { $('e-save').disabled = false; return toast(res.error.message, true); }
+    await afterEventSaved(res.data, ev);
+    modal.remove();
+    toast(p.status === 'confirmado' ? 'Fecha confirmada en el calendario.' : p.status === 'cancelado' ? 'Evento cancelado.' : 'Pre-reserva guardada.');
+    await onSaved?.(res.data);
+  };
+  if (ev) $('e-del').onclick = async () => {
+    if (!confirm(`¿Eliminar "${evTitle(ev)}"? No se puede deshacer. Si el cliente lo ha anulado, es mejor marcarlo como cancelado.`)) return;
+    const { error } = await supabase.from('events').delete().eq('id', ev.id);
+    if (error) return toast(error.message, true);
+    modal.remove(); toast('Evento eliminado.'); await onSaved?.(null);
+  };
+}
+
+// Al confirmar la fecha, el presupuesto del que viene pasa a "Aceptado".
+async function afterEventSaved(saved, before) {
+  if (saved.status === 'confirmado' && before && before.status !== 'confirmado') {
+    await supabase.from('event_quotes').update({ status: 'aceptado' }).eq('event_id', saved.id);
+  }
+  if (saved.extras?.catering && !before?.extras?.catering && EVENTOS_PROVEEDOR_EMAIL) {
+    const club = state.clubs.find((c) => c.id === saved.club_id)?.name;
+    try {
+      await sendEmail({ to: EVENTOS_PROVEEDOR_EMAIL, subject: `Evento con catering: ${saved.company}`,
+        html: `Evento de ${esc(saved.company)} el ${fmtDate(saved.date)} en ${esc(club)}, con catering.` });
+      toast('Aviso enviado al proveedor.');
+    } catch (err) { toast('Evento guardado, pero falló el aviso al proveedor: ' + err.message, true); }
+  }
+}
+
+MODULES.eventos = async (content) => {
+  if (!calendarReady()) {
+    content.innerHTML = '<h1>Calendario de eventos</h1><div class="warn">Falta un paso: ejecuta <b>0007_calendario_dos_clubes.sql</b> en Supabase (SQL Editor) y recarga esta página.</div>';
+    return;
+  }
+  const edit = canEditEvents();
+  const clubs = myClubs();
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('calView')) || {}; } catch { return {}; } })();
+  let club = saved.club === 'todos' && clubs.length > 1 ? 'todos' : clubs.some((c) => c.id === saved.club) ? saved.club : (state.selectedClubId || clubs[0]?.id);
+  let view = ['anio', 'mes', 'lista'].includes(saved.view) ? saved.view : 'anio';
+  let cursor = todayISO().slice(0, 7);
+  let events = [];
+  let loadedAt = 0;
+
+  content.innerHTML = `
+    <div class="content-header"><h1>Calendario de eventos</h1>
+      ${edit ? '<div class="q-actions"><button class="btn secondary" id="ev-mass-email">Email masivo</button><button class="btn" id="ev-new">+ Evento</button></div>' : ''}</div>
+    <div class="ev-clubs" role="tablist" aria-label="Club">${clubs.map((c) => `<button role="tab" data-club="${c.id}">${esc(clubShort(c))}</button>`).join('')}${clubs.length > 1 ? '<button role="tab" data-club="todos">Los dos clubes</button>' : ''}</div>
+    <div class="ev-bar">
+      <div class="tabs" id="ev-tabs"><button data-v="anio">Año</button><button data-v="mes">Mes</button><button data-v="lista">Lista</button></div>
+      <div class="ev-nav"><button class="btn secondary small" id="ev-prev" aria-label="Anterior">&lsaquo;</button><b id="ev-period"></b><button class="btn secondary small" id="ev-next" aria-label="Siguiente">&rsaquo;</button><button class="btn secondary small" id="ev-today">Hoy</button></div>
+      <input id="ev-search" type="search" placeholder="Buscar empresa o evento" aria-label="Buscar" />
+      <select id="ev-f-status" aria-label="Estado"><option value="activos">Confirmados y pre-reservas</option><option value="confirmado">Solo confirmados</option><option value="tentativo">Solo pre-reservas</option><option value="cancelado">Cancelados</option></select>
+      <label class="ev-only"><input type="checkbox" id="ev-f-catering" /> Con catering</label>
+    </div>
+    <div id="ev-body"><p class="muted">Cargando…</p></div>`;
+  const body = qs('#ev-body');
 
   async function load() {
-    const { data } = await supabase.from('events').select('*, clubs(name)').order('date');
+    const { data, error } = await supabase.from('events').select('*').order('date').order('start_hour').limit(5000);
+    if (error) { body.innerHTML = `<div class="warn">No se han podido cargar los eventos: ${esc(error.message)}</div>`; return; }
     events = data || [];
+    assignEventColors(events);
+    loadedAt = Date.now();
     render();
   }
-
   function filtered() {
-    const club = qs('#ev-f-club').value, cat = qs('#ev-f-cat').value, status = qs('#ev-f-status').value;
-    return events.filter((e) => (!club || e.club_id === club) && (!cat || e.category === cat) && (!status || e.status === status));
+    const term = qs('#ev-search').value.trim().toLowerCase(), st = qs('#ev-f-status').value, cat = qs('#ev-f-catering').checked;
+    return events.filter((e) => (club === 'todos' || e.club_id === club)
+      && (st === 'activos' ? e.status !== 'cancelado' : e.status === st) && (!cat || e.extras?.catering)
+      && (!term || `${e.company} ${e.title || ''}`.toLowerCase().includes(term)));
+  }
+  const open = (e) => openEventDetail(e, { onEdit: edit ? editEvent : null, onPaid: edit ? markPaid : null });
+  const editEvent = (e) => openEventEditor({ ev: e, events, onSaved: load });
+  const markPaid = (e) => openEventEditor({ ev: { ...e, deposit_status: 'pagado', deposit_paid_on: todayISO() }, events, onSaved: load });
+  const newEvent = (date) => openEventEditor({ draft: { club_id: club === 'todos' ? clubs[0].id : club, date }, events, onSaved: load });
+  const onDay = (list, d) => list.filter((e) => e.date <= d && evEnd(e) >= d);
+
+  function openDay(d, list) {
+    const day = onDay(list, d);
+    if (day.length === 1) return open(day[0]);
+    if (!day.length) return edit ? newEvent(d) : undefined;
+    const modal = openModal(new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
+      day.map((e) => rowHtml(e, true)).join('') + (edit ? '<button class="btn secondary" id="day-new" style="margin-top:10px">+ Evento este día</button>' : ''));
+    qsa('[data-ev]', modal).forEach((b) => (b.onclick = () => { modal.remove(); open(events.find((e) => e.id === b.dataset.ev)); }));
+    if (edit) qs('#day-new', modal).onclick = () => { modal.remove(); newEvent(d); };
+  }
+
+  function rowHtml(e, compact = false) {
+    const c = club === 'todos' ? `<span class="muted">${esc(clubShort(state.clubs.find((x) => x.id === e.club_id)))}</span>` : '';
+    const svc = evServices(e);
+    return `<button class="ev-row ${compact ? 'compact' : ''} ${e.status}" data-ev="${e.id}" style="--c:${evColor(e)}">
+      <span class="d">${evDates(e)}${compact && !e.start_hour && !e.end_hour ? '' : `<small>${evHours(e)}</small>`}</span>
+      <span class="t"><b>${esc(evTitle(e))}</b><small>${[esc(evCourts(e)), e.participants ? `${e.participants} asistentes` : ''].filter(Boolean).join(' · ') || 'Pistas por definir'}</small>${c}</span>
+      ${compact ? '' : `<span class="s">${svc.map((s) => `<i>${esc(s)}</i>`).join('')}</span>`}
+      <span class="p">${statusPill(e)}</span></button>`;
+  }
+
+  function monthDays(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7, n = new Date(y, m, 0).getDate();
+    return { lead, days: Array.from({ length: n }, (_, i) => `${ym}-${String(i + 1).padStart(2, '0')}`) };
+  }
+  const dow = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+  const stripes = (c) => `background:repeating-linear-gradient(135deg, ${c}66 0 4px, ${c}1f 4px 8px);box-shadow:inset 0 0 0 1.5px ${c}`;
+  function dayFill(day) {
+    const tones = [...new Map(day.map((e) => [evColor(e), evTone(e)])).values()].slice(0, 3);
+    if (day.every((e) => e.status === 'tentativo')) return `${stripes(tones[0][0])};color:var(--navy)`;
+    return tones.length === 1 ? `background:${tones[0][0]};color:${tones[0][1]}`
+      : `background:linear-gradient(135deg, ${tones.map(([c], i) => `${c} ${i * 100 / tones.length}% ${(i + 1) * 100 / tones.length}%`).join(', ')});color:#fff;text-shadow:0 0 3px #000, 0 0 2px #000`;
+  }
+
+  // Nombres debajo de cada mes: dicen qué evento es cada color.
+  function monthNames(ym, list) {
+    const es = list.filter((e) => e.date.slice(0, 7) <= ym && evEnd(e).slice(0, 7) >= ym);
+    const day = (iso) => Number(iso.slice(8));
+    return es.length ? `<ul>${es.map((e) => {
+      const a = e.date.slice(0, 7) < ym ? 1 : day(e.date), b = evEnd(e).slice(0, 7) > ym ? new Date(...ym.split('-').map(Number), 0).getDate() : day(evEnd(e));
+      return `<li><button data-ev="${e.id}"><i style="${e.status === 'tentativo' ? stripes(evColor(e)) : `background:${evColor(e)}`}"></i><b>${a === b ? a : `${a}–${b}`}</b><span>${esc(evTitle(e))}</span></button></li>`;
+    }).join('')}</ul>` : '';
+  }
+
+  function renderYear(list) {
+    const y = cursor.slice(0, 4), today = todayISO();
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const ym = `${y}-${String(i + 1).padStart(2, '0')}`, { lead, days } = monthDays(ym);
+      return `<section class="ev-mini"><button class="ev-mini-h" data-month="${ym}">${new Date(Number(y), i, 1).toLocaleDateString('es-ES', { month: 'long' })}</button>
+        <div class="g">${dow.map((d) => `<span class="h">${d}</span>`).join('')}${'<span></span>'.repeat(lead)}${days.map((d, k) => {
+          const day = onDay(list, d);
+          return `<button data-day="${d}" class="${(lead + k) % 7 > 4 ? 'we' : ''} ${d === today ? 'today' : ''}" ${day.length ? `style="${dayFill(day)}" title="${esc(day.map(evTitle).join(' + '))}"` : ''} aria-label="${fmtDate(d)}${day.length ? ': ' + esc(day.map(evTitle).join(', ')) : ''}">${k + 1}</button>`;
+        }).join('')}</div>${monthNames(ym, list)}</section>`;
+    }).join('');
+    const from = y === today.slice(0, 4) ? today : `${y}-01-01`;
+    const next = list.filter((e) => evEnd(e) >= from && e.date.slice(0, 4) >= y).slice(0, 8);
+    body.innerHTML = `<div class="ev-key"><span><i style="background:#5d6882"></i>Color liso: confirmado</span><span><i class="pre"></i>Rayado: pre-reserva</span></div>
+      <div class="ev-year"><div class="ev-months">${months}</div>
+      <aside class="card"><h2>${from === today ? 'Próximos eventos' : `Primeros eventos de ${y}`}</h2>${next.map((e) => rowHtml(e, true)).join('') || '<p class="muted">No hay eventos.</p>'}</aside></div>`;
+  }
+  function renderMonth(list) {
+    const { lead, days } = monthDays(cursor), today = todayISO();
+    body.innerHTML = `<div class="ev-month">${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((d) => `<span class="h">${d}</span>`).join('')}
+      ${'<div class="void"></div>'.repeat(lead)}${days.map((d, k) => {
+        const day = onDay(list, d);
+        return `<div class="cell ${day.length ? '' : 'none'} ${(lead + k) % 7 > 4 ? 'we' : ''} ${d === today ? 'today' : ''}"><button class="n" data-day="${d}" aria-label="${fmtDate(d)}">${k + 1}<span> ${['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'][(lead + k) % 7]}</span></button>
+          ${day.map((e) => `<button class="chip ${e.status}" data-ev="${e.id}" style="--c:${evColor(e)};--f:${evTone(e)[1]}"><b>${esc(evTitle(e))}</b><small>${[e.start_hour ? evHours(e) : '', e.num_courts ? `${e.num_courts} pistas` : '', e.extras?.catering ? 'Catering' : ''].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>`;
+      }).join('')}</div>${days.some((d) => onDay(list, d).length) ? '' : '<p class="muted">No hay eventos este mes.</p>'}`;
+  }
+  function renderList(list) {
+    const y = cursor.slice(0, 4);
+    const inYear = list.filter((e) => e.date.startsWith(y));
+    const groups = {};
+    inYear.forEach((e) => (groups[e.date.slice(0, 7)] ??= []).push(e));
+    body.innerHTML = Object.entries(groups).map(([ym, es]) => `<section class="ev-group"><h2>${capitalize(new Date(ym + '-15T12:00:00').toLocaleDateString('es-ES', { month: 'long' }))} <span class="muted">${es.length}</span></h2><div class="card">${es.map((e) => rowHtml(e)).join('')}</div></section>`).join('')
+      || `<p class="muted">No hay eventos en ${y} con estos filtros.</p>`;
   }
 
   function render() {
     const list = filtered();
-    const body = qs('#ev-body');
-    if (view === 'listado') {
-      body.innerHTML = `<table><thead><tr><th>Fecha</th><th>Empresa</th><th>Club</th><th>Categoría</th><th>Pistas</th><th>Estado</th><th></th></tr></thead>
-        <tbody>${list.map(eventRow).join('') || '<tr><td colspan="7" class="muted">Sin eventos.</td></tr>'}</tbody></table>`;
-    } else if (view === 'dia') {
-      const day = list.filter((e) => e.date === todayISO());
-      body.innerHTML = day.length ? day.map(eventCard).join('') : '<p class="muted">No hay eventos hoy.</p>';
-    } else if (view === 'semana') {
-      const now = new Date(); const start = new Date(now); start.setDate(now.getDate() - now.getDay() + 1);
-      const end = new Date(start); end.setDate(start.getDate() + 6);
-      const week = list.filter((e) => e.date >= start.toISOString().slice(0,10) && e.date <= end.toISOString().slice(0,10));
-      body.innerHTML = week.length ? week.map(eventCard).join('') : '<p class="muted">Sin eventos esta semana.</p>';
-    } else if (view === 'mes') {
-      const now = new Date(); const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-      const month = list.filter((e) => e.date.startsWith(monthKey));
-      const byDay = {};
-      month.forEach((e) => (byDay[e.date] ??= []).push(e));
-      body.innerHTML = Object.keys(byDay).sort().map((d) => `<div class="card" style="margin-bottom:8px"><h3>${fmtDate(d)}</h3>${byDay[d].map(eventCard).join('')}</div>`).join('') || '<p class="muted">Sin eventos este mes.</p>';
-    } else if (view === 'anio') {
-      const now = new Date();
-      const byMonth = Array(12).fill(0);
-      list.filter((e) => e.date.startsWith(String(now.getFullYear()))).forEach((e) => byMonth[Number(e.date.slice(5,7)) - 1]++);
-      body.innerHTML = `<div class="kpi-row">${byMonth.map((n, i) => `<div class="kpi-card"><div class="num">${n}</div><div class="label">${new Date(2000, i, 1).toLocaleDateString('es-ES', { month: 'short' })}</div></div>`).join('')}</div>`;
-    }
-    qsa('.ev-edit', body).forEach((b) => b.onclick = () => openEventForm(events.find((e) => e.id === b.dataset.id)));
+    try { localStorage.setItem('calView', JSON.stringify({ club, view })); } catch { /* sin almacenamiento */ }
+    qsa('[data-club]', content).forEach((b) => { b.classList.toggle('active', b.dataset.club === club); b.setAttribute('aria-selected', b.dataset.club === club); });
+    qsa('#ev-tabs button').forEach((b) => b.classList.toggle('active', b.dataset.v === view));
+    qs('#ev-period').textContent = view === 'mes' ? capitalize(new Date(cursor + '-15T12:00:00').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })) : cursor.slice(0, 4);
+    ({ anio: renderYear, mes: renderMonth, lista: renderList })[view](list);
+    qsa('[data-day]', body).forEach((b) => (b.onclick = () => openDay(b.dataset.day, list)));
+    qsa('[data-ev]', body).forEach((b) => (b.onclick = () => open(events.find((e) => e.id === b.dataset.ev))));
+    qsa('[data-month]', body).forEach((b) => (b.onclick = () => { cursor = b.dataset.month; view = 'mes'; render(); }));
   }
+  const move = (n) => {
+    const [y, m] = cursor.split('-').map(Number);
+    cursor = isoDate(view === 'mes' ? new Date(y, m - 1 + n, 1) : new Date(y + n, m - 1, 1)).slice(0, 7);
+    render();
+  };
+  qs('#ev-prev').onclick = () => move(-1);
+  qs('#ev-next').onclick = () => move(1);
+  qs('#ev-today').onclick = () => { cursor = todayISO().slice(0, 7); render(); };
+  qsa('#ev-tabs button').forEach((b) => (b.onclick = () => { view = b.dataset.v; render(); }));
+  qsa('[data-club]', content).forEach((b) => (b.onclick = () => {
+    club = b.dataset.club;
+    if (club !== 'todos') { state.selectedClubId = club; localStorage.setItem('selectedClubId', club); qs('#club-selector').value = club; }
+    render();
+  }));
+  ['ev-search', 'ev-f-status', 'ev-f-catering'].forEach((id) => (qs('#' + id).oninput = render));
+  if (edit) { qs('#ev-new').onclick = () => newEvent(''); qs('#ev-mass-email').onclick = () => openEventMassEmail(filtered().map((e) => ({ ...e, clubs: state.clubs.find((c) => c.id === e.club_id) }))); }
 
-  function eventRow(e) {
-    return `<tr>
-      <td>${fmtDate(e.date)}${e.end_date && e.end_date !== e.date ? ' – ' + fmtDate(e.end_date) : ''}<br/><span class="muted">${e.start_hour}-${e.end_hour}</span></td>
-      <td class="ev-edit" data-id="${e.id}" style="cursor:pointer">${esc(e.company)}</td>
-      <td>${esc(e.clubs?.name || '')}</td>
-      <td><span class="pill" style="background:${CATEGORIA_COLORS[e.category] || '#ccc'}22;color:${CATEGORIA_COLORS[e.category] || '#333'}">${esc(e.category)}</span></td>
-      <td>${e.num_courts}</td>
-      <td>${e.status}</td>
-      <td><button class="btn small secondary ev-edit" data-id="${e.id}">Editar</button></td>
-    </tr>`;
-  }
-  function eventCard(e) {
-    return `<div class="cls ev-edit" data-id="${e.id}" style="background:${CATEGORIA_COLORS[e.category] || '#666'};display:inline-block;margin:3px;cursor:pointer">
-      ${esc(e.company)} · ${esc(e.clubs?.name || '')} · ${e.start_hour}-${e.end_hour}</div>`;
-  }
-
-  function openEventForm(ev) {
-    const modal = openModal(ev ? 'Editar evento' : 'Nuevo evento', `
-      <div class="row">
-        <div class="field"><label>Club</label><select id="e-club">${state.clubs.map((c) => `<option value="${c.id}" ${ev?.club_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
-        <div class="field"><label>Empresa/Cliente</label><input id="e-company" value="${esc(ev?.company || '')}" /></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Fecha</label><input type="date" id="e-date" value="${ev?.date || todayISO()}" /></div>
-        <div class="field"><label>Fecha fin (opcional)</label><input type="date" id="e-end-date" value="${ev?.end_date || ''}" /></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Hora inicio</label><input id="e-start" value="${esc(ev?.start_hour || '10:00')}" /></div>
-        <div class="field"><label>Hora fin</label><input id="e-end" value="${esc(ev?.end_hour || '12:00')}" /></div>
-        <div class="field"><label>Nº pistas</label><input type="number" id="e-courts" value="${ev?.num_courts ?? 1}" /></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Categoría</label><select id="e-cat">${Object.keys(CATEGORIA_COLORS).map((c) => `<option ${ev?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
-        <div class="field"><label>Estado</label><select id="e-status"><option value="tentativo" ${ev?.status==='tentativo'?'selected':''}>Tentativo</option><option value="confirmado" ${!ev||ev.status==='confirmado'?'selected':''}>Confirmado</option><option value="cancelado" ${ev?.status==='cancelado'?'selected':''}>Cancelado</option></select></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>Contacto - nombre</label><input id="e-contact-name" value="${esc(ev?.contact_name || '')}" /></div>
-        <div class="field"><label>Contacto - email</label><input type="email" id="e-contact-email" value="${esc(ev?.contact_email || '')}" /></div>
-        <div class="field"><label>Contacto - teléfono</label><input id="e-contact-phone" value="${esc(ev?.contact_phone || '')}" /></div>
-      </div>
-      <div class="field"><label><input type="checkbox" id="e-catering" style="width:auto" ${ev?.extras?.catering?'checked':''}/> Necesita catering / material extra (avisa al proveedor)</label></div>
-      <button class="btn" id="e-save" style="width:100%">Guardar</button>
-    `, { wide: true });
-
-    qs('#e-save', modal).onclick = async () => {
-      const payload = {
-        club_id: qs('#e-club', modal).value,
-        company: qs('#e-company', modal).value.trim(),
-        date: qs('#e-date', modal).value,
-        end_date: qs('#e-end-date', modal).value || null,
-        start_hour: qs('#e-start', modal).value.trim(),
-        end_hour: qs('#e-end', modal).value.trim(),
-        num_courts: Number(qs('#e-courts', modal).value) || 1,
-        category: qs('#e-cat', modal).value,
-        status: qs('#e-status', modal).value,
-        contact_name: qs('#e-contact-name', modal).value.trim() || null,
-        contact_email: qs('#e-contact-email', modal).value.trim() || null,
-        contact_phone: qs('#e-contact-phone', modal).value.trim() || null,
-        extras: { catering: qs('#e-catering', modal).checked },
-      };
-      if (!payload.company || !payload.date) return toast('Empresa y fecha son obligatorias.', true);
-      const wasCatering = ev?.extras?.catering;
-      const { error } = ev
-        ? await supabase.from('events').update(payload).eq('id', ev.id)
-        : await supabase.from('events').insert(payload);
-      if (error) return toast(error.message, true);
-      if (payload.extras.catering && !wasCatering && EVENTOS_PROVEEDOR_EMAIL) {
-        const tmpl = state.emailTemplates.find((t) => t.key === 'aviso_evento');
-        try {
-          await sendEmail({
-            to: EVENTOS_PROVEEDOR_EMAIL,
-            subject: tmpl ? fillTemplate(tmpl.subject, { club: state.clubs.find(c=>c.id===payload.club_id)?.name }) : `Nuevo evento con catering: ${payload.company}`,
-            html: (tmpl ? fillTemplate(tmpl.body, { nombre: payload.company, club: state.clubs.find(c=>c.id===payload.club_id)?.name, fecha: fmtDate(payload.date) }) : `Evento de ${payload.company} el ${fmtDate(payload.date)}, necesita catering/material extra.`).replace(/\n/g, '<br/>'),
-          });
-          toast('Aviso enviado al proveedor.');
-        } catch (err) { toast('Evento guardado, pero falló el aviso al proveedor: ' + err.message, true); }
-      }
-      modal.remove(); toast('Evento guardado.'); await load();
-    };
-  }
+  // Pantallas de recepción siempre abiertas: se ponen al día al volver a
+  // ellas y cada 5 minutos, salvo si hay una ficha abierta.
+  const tick = () => {
+    if (!body.isConnected) { clearInterval(timer); document.removeEventListener('visibilitychange', tick); return; }
+    if (!document.hidden && Date.now() - loadedAt > 60000 && !qs('.modal-backdrop')) load();
+  };
+  const timer = setInterval(tick, 300000);
+  document.addEventListener('visibilitychange', tick);
+  await load();
 
   function openEventMassEmail(list) {
     const recipients = list.filter((e) => e.contact_email);
@@ -1993,6 +2327,157 @@ MODULES.eventos = async (content) => {
       modal.remove();
     };
   }
+};
+
+// ---------- CONFIGURACIÓN: EQUIPO (accesos) ----------
+const ACCESS_LEVELS = {
+  consulta: 'Solo calendario (junior)', consulta_presupuestos: 'Calendario y ver presupuestos',
+  front_desk: 'Calendario y hacer presupuestos', coordinacion: 'Presupuestos y bloquear fechas', admin: 'Administrador: todo, incluida la actividad',
+};
+// Contraseña fácil de dictar y difícil de adivinar: dos palabras y cuatro cifras.
+function suggestPassword() {
+  const words = ['Saque', 'Volea', 'Globo', 'Remate', 'Pista', 'Pala', 'Cristal', 'Torneo', 'Partido', 'Red', 'Revés', 'Juego', 'Trofeo', 'Final', 'Bandeja', 'Rulo', 'Verano', 'Playa', 'Monte', 'Lluvia', 'Naranja', 'Limón', 'Barco', 'Puerto', 'Faro', 'Nube', 'Tigre', 'Delfín', 'Halcón', 'Zorro', 'Café', 'Melón']
+    .map((w) => w.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  const r = crypto.getRandomValues(new Uint32Array(3));
+  return `${words[r[0] % words.length]}-${words[r[1] % words.length]}-${1000 + (r[2] % 9000)}`;
+}
+async function manageAccess(body) {
+  const { data, error } = await supabase.functions.invoke('gestionar-accesos', { body });
+  if (error) throw new Error('No responde la función «gestionar-accesos». Comprueba que está creada en Supabase, en Edge Functions.');
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+function showAccessMessage(name, email, password) {
+  const text = `Hola, ${name}. Ya tienes acceso al calendario de eventos:\n${location.origin}${location.pathname}\nUsuario: ${email}\nContraseña: ${password}`;
+  const modal = openModal('Acceso listo', `<p>Copia este mensaje y envíaselo por WhatsApp. La contraseña no se vuelve a mostrar.</p>
+    <textarea id="acc-text" rows="6" readonly aria-label="Mensaje">${esc(text)}</textarea><div class="q-actions" style="margin-top:12px"><button class="btn" id="acc-copy">Copiar mensaje</button></div>`);
+  qs('#acc-copy', modal).onclick = async () => {
+    try { await navigator.clipboard.writeText(text); toast('Mensaje copiado.'); } catch { qs('#acc-text', modal).select(); toast('Pulsa Ctrl+C para copiarlo.'); }
+  };
+}
+
+MODULES.equipo = async (content) => {
+  if (!calendarReady()) { content.innerHTML = '<h1>Equipo y accesos</h1><div class="warn">Falta ejecutar <b>0007_calendario_dos_clubes.sql</b> en Supabase.</div>'; return; }
+  const { data, error } = await supabase.rpc('admin_list_users');
+  if (error) throw new Error(error.message);
+  const levels = (role) => Object.entries({ ...ACCESS_LEVELS, ...(role && !ACCESS_LEVELS[role] ? { [role]: ROLE_LABEL[role] || role } : {}) })
+    .map(([k, l]) => `<option value="${k}" ${(role || 'consulta') === k ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const clubBoxes = (ids) => state.clubs.map((c) => `<label style="font-weight:500;white-space:nowrap"><input type="checkbox" style="width:auto" value="${c.id}" ${ids.includes(c.id) ? 'checked' : ''}/> ${esc(clubShort(c))}</label>`).join('');
+  const picked = (box) => qsa('input[type=checkbox]:checked', box).map((c) => c.value);
+  content.innerHTML = `<div class="content-header"><h1>Equipo y accesos</h1></div>
+    <form class="card" id="new-user" autocomplete="off"><h2>Dar acceso a una persona</h2>
+      <div class="row">
+        <div class="field"><label for="n-name">Nombre</label><input id="n-name" placeholder="Ej. Laura, restaurante Family" /></div>
+        <div class="field"><label for="n-email">Correo (será su usuario)</label><input id="n-email" type="email" autocomplete="off" /></div>
+        <div class="field"><label for="n-pass">Contraseña (mínimo 8)</label><div style="display:flex;gap:6px"><input id="n-pass" autocomplete="off" value="${suggestPassword()}" /><button type="button" class="btn secondary small" id="n-gen">Otra</button></div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="n-role">Qué puede hacer</label><select id="n-role">${levels()}</select></div>
+        <div class="field" id="n-clubs"><label>Clubes que ve</label><div style="display:flex;gap:14px;flex-wrap:wrap;padding-top:8px">${clubBoxes([])}</div></div>
+      </div>
+      <button class="btn" id="n-save">Crear acceso</button></form>
+    <div class="card" style="overflow-x:auto"><h2>Personas con cuenta</h2><table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Qué puede hacer</th><th>Clubes</th><th></th></tr></thead><tbody>${data.map((u) => `<tr data-id="${u.id}">
+      <td>${esc(u.email)}<br/><span class="muted">${u.role ? (u.last_sign_in_at ? `Último inicio de sesión ${fmtDate(new Date(u.last_sign_in_at))}` : 'Aún no ha entrado') : 'Sin acceso'}</span></td>
+      <td><input class="u-name" aria-label="Nombre" value="${esc(u.full_name || '')}" style="min-width:140px" /></td>
+      <td><select class="u-role" aria-label="Qué puede hacer" style="min-width:190px">${levels(u.role)}</select></td>
+      <td class="u-clubs">${clubBoxes(u.club_ids)}</td>
+      <td style="white-space:nowrap"><button class="btn small u-save">${u.role ? 'Guardar' : 'Dar acceso'}</button> <button class="btn small secondary u-pass">Contraseña</button> ${u.role && u.id !== state.user.id ? '<button class="btn small secondary u-del">Quitar</button>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+
+  const setUser = async (id, name, role, clubIds) => {
+    const { error: e } = await supabase.rpc('admin_set_user', { p_id: id, p_name: name, p_role: role, p_clubs: clubIds });
+    if (e) throw new Error(e.message);
+  };
+  qs('#n-gen').onclick = () => { qs('#n-pass').value = suggestPassword(); };
+  qs('#new-user').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const name = qs('#n-name').value.trim(), email = qs('#n-email').value.trim().toLowerCase(), password = qs('#n-pass').value, role = qs('#n-role').value, ids = picked(qs('#n-clubs'));
+    if (!name || !email) return toast('Faltan el nombre o el correo.', true);
+    if (password.length < 8) return toast('La contraseña debe tener al menos 8 caracteres.', true);
+    if (!ids.length && role !== 'admin') return toast('Marca al menos un club.', true);
+    if (role === 'admin' && !confirm(`${name} podrá cambiarlo todo y ver la actividad del equipo. ¿Seguro?`)) return;
+    qs('#n-save').disabled = true;
+    try {
+      const { id } = await manageAccess({ action: 'crear', email, password });
+      await setUser(id, name, role, ids);
+      await MODULES.equipo(content);
+      showAccessMessage(name, email, password);
+    } catch (err) { toast(err.message, true); const b = qs('#n-save'); if (b) b.disabled = false; }
+  };
+  qsa('tbody tr', content).forEach((tr) => {
+    const u = data.find((x) => x.id === tr.dataset.id);
+    qs('.u-save', tr).onclick = async () => {
+      const ids = picked(qs('.u-clubs', tr)), role = qs('.u-role', tr).value;
+      if (!ids.length && role !== 'admin') return toast('Marca al menos un club.', true);
+      if (role === 'admin' && u.role !== 'admin' && !confirm('Podrá cambiarlo todo y ver la actividad del equipo. ¿Seguro?')) return;
+      try { await setUser(u.id, qs('.u-name', tr).value, role, ids); toast('Acceso guardado.'); MODULES.equipo(content); } catch (err) { toast(err.message, true); }
+    };
+    qs('.u-pass', tr).onclick = () => {
+      const modal = openModal('Nueva contraseña', `<p>Para ${esc(u.email)}. La anterior dejará de servir.</p><div class="field"><label for="p-new">Contraseña (mínimo 8)</label><input id="p-new" autocomplete="off" value="${suggestPassword()}" /></div><button class="btn" id="p-save">Cambiar contraseña</button>`);
+      qs('#p-save', modal).onclick = async () => {
+        const password = qs('#p-new', modal).value;
+        try { await manageAccess({ action: 'contrasena', id: u.id, password }); modal.remove(); showAccessMessage(u.full_name || '', u.email, password); } catch (err) { toast(err.message, true); }
+      };
+    };
+    const del = qs('.u-del', tr);
+    if (del) del.onclick = async () => {
+      if (!confirm(`¿Quitar el acceso a ${u.full_name}? Dejará de ver el calendario en el momento.`)) return;
+      const { error: e } = await supabase.rpc('admin_remove_user', { p_id: u.id });
+      if (e) return toast(e.message, true);
+      toast('Acceso retirado.'); MODULES.equipo(content);
+    };
+  });
+};
+
+// ---------- CONFIGURACIÓN: ACTIVIDAD (solo administrador) ----------
+const ACTIVITY_FIELDS = {
+  date: 'fecha', end_date: 'fecha final', start_hour: 'hora de inicio', end_hour: 'hora de fin', num_courts: 'nº de pistas', courts_detail: 'pistas', participants: 'asistentes',
+  company: 'empresa', title: 'nombre', category: 'tipo', status: 'estado', deposit_status: 'reserva', deposit_paid_on: 'fecha de pago', notes: 'notas', extras: 'servicios', club_id: 'club', club_ids: 'clubes',
+  contact_name: 'contacto', contact_email: 'email de contacto', contact_phone: 'teléfono', event_date: 'fecha del evento', date_label: 'texto de la fecha', lines: 'desglose', services: 'servicios', prizes_text: 'premios',
+  discount_pct: 'descuento', total: 'total', total_override: 'precio cerrado', vat_mode: 'IVA', client_logo: 'logo', event_id: 'evento del calendario', role: 'permiso', full_name: 'nombre', email: 'correo',
+};
+function activityText(a) {
+  const what = a.label ? `<b>${esc(a.label)}</b>` : '';
+  if (a.action === 'entra') return 'Ha entrado';
+  if (a.action === 'abre') return `Ha abierto el presupuesto de ${what}`;
+  if (a.action === 'contrasena') return `Ha cambiado la contraseña de ${what}`;
+  const noun = { evento: 'el evento', presupuesto: 'el presupuesto de', acceso: 'el acceso de' }[a.entity] || '';
+  return `${{ crea: 'Ha creado', cambia: 'Ha cambiado', elimina: 'Ha eliminado' }[a.action] || esc(a.action)} ${noun} ${what}`;
+}
+function activityChanges(a) {
+  const val = (k, v) => {
+    if (v === null || v === undefined || v === '') return 'vacío';
+    if (k === 'status') return EVENT_STATUS[v]?.label || QUOTE_STATUS[v]?.label || v;
+    if (k === 'deposit_status') return DEPOSIT_LABEL[v] || v;
+    if (k === 'role') return ACCESS_LEVELS[v] || ROLE_LABEL[v] || v;
+    if (k === 'club_id') return clubShort(state.clubs.find((c) => c.id === v));
+    if (/date|paid_on/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v)) return fmtDate(v);
+    return String(v).slice(0, 80);
+  };
+  return Object.entries(a.changes || {}).map(([k, v]) => (Array.isArray(v) && k !== 'event_id' ? `${ACTIVITY_FIELDS[k] || k}: ${val(k, v[0])} → ${val(k, v[1])}` : ACTIVITY_FIELDS[k] || k)).map(esc).join(' · ');
+}
+MODULES.actividad = async (content) => {
+  const [{ data, error }, users] = await Promise.all([
+    supabase.from('activity_log').select('*').order('at', { ascending: false }).limit(1000), supabase.rpc('admin_list_users')]);
+  if (error) { content.innerHTML = `<h1>Actividad</h1><div class="warn">No se ha podido cargar: ${esc(error.message)}</div>`; return; }
+  const people = (users.data || []).filter((u) => u.role);
+  const when = (iso) => new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const since = Date.now() - 30 * 864e5;
+  const recent = data.filter((a) => new Date(a.at) > since);
+  content.innerHTML = `<div class="content-header"><h1>Actividad</h1></div>
+    <p class="muted">Solo la ven los administradores. Se guarda un año. Un mismo acceso se anota como mucho una vez cada 30 minutos.</p>
+    <div class="card" style="overflow-x:auto"><h2>Últimos 30 días</h2><table><thead><tr><th>Persona</th><th>Última actividad</th><th>Entradas</th><th>Cambios</th></tr></thead><tbody>${people.map((u) => {
+      const mine = recent.filter((a) => a.user_id === u.id), last = data.find((a) => a.user_id === u.id);
+      return `<tr><td><b>${esc(u.full_name)}</b><br/><span class="muted">${esc(ACCESS_LEVELS[u.role] || ROLE_LABEL[u.role] || u.role)}</span></td><td>${last ? when(last.at) : 'Sin actividad'}</td><td>${mine.filter((a) => a.action === 'entra').length}</td><td>${mine.filter((a) => !['entra', 'abre'].includes(a.action)).length}</td></tr>`;
+    }).join('')}</tbody></table></div>
+    <div class="card"><div class="ev-bar"><h2 style="margin:0">Qué ha hecho cada uno</h2>
+      <select id="a-who" aria-label="Persona"><option value="">Todo el equipo</option>${people.map((u) => `<option value="${u.id}">${esc(u.full_name)}</option>`).join('')}</select>
+      <label class="ev-only"><input type="checkbox" id="a-only" /> Solo cambios</label></div><div id="a-list"></div></div>`;
+  const draw = () => {
+    const who = qs('#a-who').value, only = qs('#a-only').checked;
+    const list = data.filter((a) => (!who || a.user_id === who) && (!only || !['entra', 'abre'].includes(a.action))).slice(0, 300);
+    qs('#a-list').innerHTML = list.map((a) => `<div class="act"><span class="muted">${when(a.at)}</span><span><b>${esc(a.user_name || 'Cuenta eliminada')}</b></span><span>${activityText(a)}${a.changes ? `<small class="muted">${activityChanges(a)}</small>` : ''}</span></div>`).join('') || '<p class="muted">Sin actividad todavía.</p>';
+  };
+  qs('#a-who').onchange = draw; qs('#a-only').onchange = draw; draw();
 };
 
 // ---------- EVENTOS: PRESUPUESTOS ----------
@@ -2292,6 +2777,12 @@ function quoteFacts(q) {
   return facts;
 }
 
+// Cada presupuesto lleva la dirección del club donde se hace el evento.
+function quoteClubAddress(q) {
+  const club = state.clubs.find((c) => c.id === q.club_id);
+  return club?.address ? esc(club.address).replace(/\n/g, '<br/>') : QUOTE_CLUB_ADDRESS.replace(',<br/>', '<br/>');
+}
+
 function quoteSheetHtml(q, base = QUOTE_ASSETS) {
   const t = quoteTotals(q);
   const services = (q.services || []).map((s) => String(s).trim()).filter(Boolean);
@@ -2343,7 +2834,7 @@ function quoteSheetHtml(q, base = QUOTE_ASSETS) {
     <div class="qs-foot"><div class="qs-foot-line"></div>
       <img src="${base}logo-blanco.png" alt="Bamvolea Sportcity" />
       <div class="c">
-        <div><b>Dirección</b>${QUOTE_CLUB_ADDRESS.replace(',<br/>', '<br/>')}</div>
+        <div><b>Dirección</b>${quoteClubAddress(q)}</div>
         <div><b>Contacto</b>${esc(QUOTE_CONTACT.name)}<br/>${esc(QUOTE_CONTACT.email)}</div>
       </div>
     </div>
@@ -2456,7 +2947,7 @@ MODULES.presupuestos = async (content) => {
   }
   async function loadQuotes() {
     const { data, error } = await supabase.from('event_quotes')
-      .select('id, seq, title, company, event_date, date_label, participants, total, status, event_id, created_at, updated_at, sent_at')
+      .select('id, seq, club_id, title, company, event_date, date_label, participants, total, status, event_id, created_at, updated_at, sent_at')
       .order('created_at', { ascending: false });
     if (error) throw error;
     quotes = data || [];
@@ -2472,7 +2963,7 @@ MODULES.presupuestos = async (content) => {
     const thisYear = String(new Date().getFullYear());
     content.innerHTML = `
       <div class="content-header"><h1>Presupuestos de eventos</h1>
-        <div>${canEditCatalog ? '<button class="btn secondary" id="qt-catalog">Tarifas</button> ' : ''}<button class="btn" id="qt-new">+ Nuevo presupuesto</button></div>
+        <div>${canEditCatalog ? '<button class="btn secondary" id="qt-catalog">Tarifas</button> ' : ''}${state.profile.role === 'consulta_presupuestos' ? '' : '<button class="btn" id="qt-new">+ Nuevo presupuesto</button>'}</div>
       </div>
       <div class="kpi-row" id="qt-kpis"></div>
       <div class="row" id="qt-filters">
@@ -2482,7 +2973,7 @@ MODULES.presupuestos = async (content) => {
       </div>
       <div class="card" style="padding:0;overflow-x:auto"><table><thead><tr><th>Nº</th><th>Fecha evento</th><th>Empresa</th><th>Pax</th><th style="text-align:right">Total</th><th>Estado</th><th></th></tr></thead><tbody id="qt-rows"></tbody></table></div>
     `;
-    qs('#qt-new').onclick = () => openNewQuote();
+    if (qs('#qt-new')) qs('#qt-new').onclick = () => openNewQuote();
     if (canEditCatalog) qs('#qt-catalog').onclick = openCatalog;
     qsa('#qt-filters input, #qt-filters select').forEach((i) => (i.oninput = renderRows));
     renderRows();
@@ -2513,11 +3004,11 @@ MODULES.presupuestos = async (content) => {
       return `<tr>
         <td class="muted" style="white-space:nowrap">${quoteNumber(q)}</td>
         <td style="white-space:nowrap">${q.event_date ? fmtDate(q.event_date) : esc(q.date_label || '—')}</td>
-        <td><a href="#presupuestos" class="qt-open" data-id="${q.id}"><b>${esc(q.company)}</b></a><br/><span class="muted">${esc(q.title)}</span></td>
+        <td><a href="#presupuestos" class="qt-open" data-id="${q.id}"><b>${esc(q.company)}</b></a><br/><span class="muted">${esc(q.title)}${state.clubs.length > 1 ? ' · ' + esc(clubShort(state.clubs.find((c) => c.id === q.club_id))) : ''}</span></td>
         <td>${q.participants ?? ''}</td>
         <td style="text-align:right;font-weight:700;white-space:nowrap">${fmtEur(q.total)}</td>
         <td><span class="pill" style="background:${st.color}1f;color:${st.color}">${st.label}</span>${q.event_id ? ' <span class="muted" title="Ya está en el calendario de eventos">📅</span>' : ''}</td>
-        <td style="white-space:nowrap"><button class="btn small secondary qt-open" data-id="${q.id}">Abrir</button> <button class="btn small secondary qt-dup" data-id="${q.id}" title="Crear uno nuevo a partir de este">Duplicar</button></td>
+        <td style="white-space:nowrap"><button class="btn small secondary qt-open" data-id="${q.id}">Abrir</button> ${state.profile.role === 'consulta_presupuestos' ? '' : `<button class="btn small secondary qt-dup" data-id="${q.id}" title="Crear uno nuevo a partir de este">Duplicar</button>`}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="7" class="muted">No hay presupuestos con este filtro.</td></tr>';
     qsa('.qt-open').forEach((b) => (b.onclick = (e) => { e.preventDefault(); openQuote(b.dataset.id); }));
@@ -2593,6 +3084,7 @@ MODULES.presupuestos = async (content) => {
           <div class="card">
             <h2>Cliente y evento</h2>
             <div class="row">
+              ${myClubs().length > 1 ? `<div class="field"><label>Club</label><select id="q-club">${myClubs().map((c) => `<option value="${c.id}" ${q.club_id === c.id ? 'selected' : ''}>${esc(clubShort(c))}</option>`).join('')}</select></div>` : ''}
               <div class="field"><label>Empresa / cliente *</label><input id="q-company" value="${esc(q.company)}" placeholder="Ej. Power Electronics" /></div>
               <div class="field"><label>Nº participantes</label><input type="number" min="0" id="q-participants" value="${q.participants ?? ''}" /></div>
             </div>
@@ -2670,6 +3162,8 @@ MODULES.presupuestos = async (content) => {
       </div>
     `;
 
+    const readOnly = state.profile.role === 'consulta_presupuestos';
+    if (q.id) supabase.rpc('log_visit', { p_quote: q.id }).then(() => {}, () => {});
     const preview = qs('#q-preview');
     const linesBody = qs('#q-lines-body');
 
@@ -2750,8 +3244,8 @@ MODULES.presupuestos = async (content) => {
 
     function renderEventButton() {
       const b = qs('#q-to-event');
-      b.textContent = q.event_id ? 'Ver en calendario' : 'Aceptado → calendario';
-      b.title = q.event_id ? 'Este presupuesto ya está en el calendario de Eventos' : 'Marca el presupuesto como aceptado y crea el evento en el calendario';
+      b.textContent = q.event_id ? 'Ver en calendario' : 'Bloquear fecha';
+      b.title = q.event_id ? 'Este presupuesto ya está en el calendario de Eventos' : 'Lleva el evento al calendario. Con el 50 % pagado queda confirmado; si no, como pre-reserva';
     }
 
     function lineRow(l) {
@@ -2823,6 +3317,7 @@ MODULES.presupuestos = async (content) => {
       ['#q-services', (v) => { q.services = v.split('\n'); q.services_custom = true; }],
       ['#q-prizes', (v) => { q.prizes_text = v; q.services_custom = true; }],
     ];
+    if (qs('#q-club')) bindings.push(['#q-club', (v) => { q.club_id = v; }]);
     bindings.forEach(([sel, fn]) => {
       const input = qs(sel);
       input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => { fn(input.value); markDirty(); recompute(); });
@@ -2943,34 +3438,48 @@ MODULES.presupuestos = async (content) => {
       renderList();
     });
 
+    // Lleva al calendario lo que ya está en el presupuesto, sin importes.
     async function createEvent() {
-      const firstCourt = q.lines.find((l) => l.unit === 'pista_hora');
-      const range = quoteHorarioRange(firstCourt?.horario);
-      if (!q.event_date) throw new Error('Pon la fecha del evento antes de pasarlo al calendario.');
-      if (!range) throw new Error('Indica el horario de las pistas (ej. "de 9:00 a 14:00") para crear el evento.');
-      if (!confirm(`Se marcará como aceptado y se creará el evento de ${q.company} el ${fmtDate(q.event_date)} en el calendario. ¿Continuar?`)) return;
-      const courts = q.lines.filter((l) => l.unit === 'pista_hora' && (l.day || '') === (firstCourt.day || ''))
-        .reduce((s, l) => s + (Number(l.qty) || 0), 0);
-      const { data: ev, error } = await supabase.from('events').insert({
-        club_id: q.club_id || state.selectedClubId,
-        date: q.event_date,
-        start_hour: range.start,
-        end_hour: range.end,
-        company: q.company.trim(),
-        contact_name: q.contact_name?.trim() || null,
-        contact_email: q.contact_email?.trim() || null,
-        contact_phone: q.contact_phone?.trim() || null,
-        num_courts: courts || 1,
-        category: 'Alquiler empresa',
-        status: 'confirmado',
-        extras: { presupuesto: quoteNumber(q), total: quoteTotals(q).total },
-      }).select().single();
-      if (error) throw new Error(`No se pudo crear el evento: ${error.message}`);
-      q.event_id = ev.id;
-      q.status = 'aceptado';
-      qs('#q-status').value = 'aceptado';
-      if (await save({ silent: true })) toast('Evento creado en el calendario y presupuesto marcado como aceptado.');
-      renderEventButton();
+      if (!canEditEvents()) throw new Error('Tu usuario no puede bloquear fechas. Pídeselo a coordinación o dirección.');
+      if (!calendarReady()) throw new Error('Falta ejecutar 0007_calendario_dos_clubes.sql en Supabase.');
+      if (!q.event_date) throw new Error('Pon la fecha del evento antes de bloquearla.');
+      if (!(await save({ silent: true }))) return;
+      const courtLines = q.lines.filter((l) => l.unit === 'pista_hora');
+      const ranges = courtLines.map((l) => quoteHorarioRange(l.horario)).filter(Boolean);
+      const cat = catalogByKey();
+      const has = (fn) => q.lines.some((l) => fn(l.key, cat[l.key]?.category));
+      const { data: events } = await supabase.from('events').select('*').gte('date', addDays(q.event_date, -60));
+      const draft = {
+        club_id: q.club_id || state.selectedClubId, company: q.company.trim(), date: q.event_date, category: 'Empresa',
+          start_hour: ranges.map((r) => r.start).sort()[0] || '', end_hour: ranges.map((r) => r.end).sort().pop() || '',
+          num_courts: quotePadelCourts(q.lines), participants: q.participants,
+          courts_detail: [...new Set(courtLines.map((l) => (l.key === 'pista_padel_indoor' ? 'Indoor' : l.key === 'pista_padel_outdoor' ? 'Outdoor' : l.label)))].join(' + ') || null,
+          notes: q.prizes_text ? `Premios: ${q.prizes_text}` : null,
+          contact_name: q.contact_name, contact_email: q.contact_email, contact_phone: q.contact_phone,
+          extras: {
+            presupuesto: quoteNumber(q), catering: has((k, c) => c === 'catering'), premios: has((k, c) => c === 'premios') || !!q.prizes_text,
+            bolas: has((k) => k === 'botes_bolas'), palas: has((k) => k === 'alquiler_palas'), gestion: has((k) => /^gestion_/.test(k)),
+            monitores: has((k) => k === 'entrenador_hora'), dj: has((k) => k === 'dj'), montaje: has((k) => k === 'montaje_lonas'),
+            sala: has((k) => /^sala|alquiler_espacio/.test(k)), actividades: has((k) => /^clase_aadd$|^ludoteca$|^castillo/.test(k)),
+        },
+      };
+      // Si la fecha ya estaba apuntada a mano, se completa ese evento en vez de duplicarlo.
+      const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+      const key = norm(draft.company).slice(0, 5);
+      const same = (events || []).find((e) => e.club_id === draft.club_id && e.date === draft.date && e.status !== 'cancelado'
+        && key && (norm(e.company).includes(key) || norm(e.title).includes(key)));
+      const filled = Object.fromEntries(Object.entries(draft).filter(([, v]) => v !== null && v !== '' && v !== 0));
+      openEventEditor({
+        events: events || [],
+        ev: same ? { ...same, ...filled, company: same.company, category: same.category, notes: [...new Set([same.notes, draft.notes].filter(Boolean))].join('\n') || null, extras: { ...same.extras, ...draft.extras } } : null,
+        draft,
+        onSaved: async (ev) => {
+          q.event_id = ev?.id || null;
+          if (ev?.status === 'confirmado') { q.status = 'aceptado'; qs('#q-status').value = 'aceptado'; }
+          await save({ silent: true });
+          renderEventButton();
+        },
+      });
     }
 
     function openSendEmail() {
@@ -2978,7 +3487,7 @@ MODULES.presupuestos = async (content) => {
       const tmpl = state.emailTemplates.find((t) => t.key === 'presupuesto_evento');
       const vars = {
         nombre: q.contact_name || q.company, empresa: q.company, fecha: q.date_label || fmtDate(q.event_date),
-        total: fmtEur(quoteTotals(q).total) + (q.vat_mode === 'mas_iva' ? ' + IVA' : ''), club: CLUB_BRAND,
+        total: fmtEur(quoteTotals(q).total) + (q.vat_mode === 'mas_iva' ? ' + IVA' : ''), club: state.clubs.find((c) => c.id === q.club_id)?.name || CLUB_BRAND,
       };
       // fillTemplate escapa a HTML; aquí el cuerpo va a un textarea editable
       // y se escapa al enviar, así que se rellena en texto plano.
@@ -3017,6 +3526,11 @@ MODULES.presupuestos = async (content) => {
     window.onbeforeunload = () => (dirty && document.body.contains(preview) ? true : undefined);
     renderLines();
     if (!isNew) setClean();
+    if (readOnly) {
+      qsa('input, select, textarea', content).forEach((i) => { i.disabled = true; });
+      ['#q-save', '#q-email', '#q-to-event', '#q-dup', '#q-del', '#q-add', '#q-logo-del', '#q-services-mode'].forEach((b) => qs(b)?.classList.add('hidden'));
+      qsa('.q-up, .q-del-line', content).forEach((b) => b.classList.add('hidden'));
+    }
   }
 
   // ---------------- TARIFAS ----------------

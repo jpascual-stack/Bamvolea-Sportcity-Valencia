@@ -3361,11 +3361,11 @@ MODULES.presupuestos = async (content) => {
       const isCourt = l.unit === 'pista_hora';
       const text = quoteLineText(l, q, catalogByKey());
       return `<tr data-id="${l.id}">
-        <td style="min-width:160px"><input data-f="label" value="${esc(l.label)}" aria-label="Concepto" />
+        <td style="width:32%;min-width:150px"><input data-f="label" value="${esc(l.label)}" aria-label="Concepto" />
           ${isCourt ? `<input data-f="day" value="${esc(l.day || '')}" placeholder="Día (si hay varios)" aria-label="Día" style="margin-top:4px" />
           <input data-f="horario" value="${esc(l.horario || '')}" placeholder="de 9:00 a 14:00" aria-label="Horario" style="margin-top:4px" />` : ''}
           <div class="muted">${QUOTE_UNIT_LABEL[l.unit] || ''}</div></td>
-        <td style="min-width:210px"><textarea data-f="texto" rows="${Math.min(8, Math.max(2, text.split('\n').length + (text.length > 34 ? 1 : 0)))}" placeholder="Vacío: no sale en el PDF" aria-label="Texto para el PDF">${esc(text)}</textarea>
+        <td style="width:44%;min-width:210px"><textarea data-f="texto" rows="${Math.min(8, Math.max(2, text.split('\n').length + (text.length > 34 ? 1 : 0)))}" placeholder="Vacío: no sale en el PDF" aria-label="Texto para el PDF">${esc(text)}</textarea>
           <button class="q-auto ${typeof l.texto === 'string' ? '' : 'hidden'}" title="Volver al texto automático de Tarifas">Volver al automático</button></td>
         <td style="width:74px">${l.unit === 'fijo' ? '' : `<input type="number" step="any" min="0" data-f="qty" value="${l.qty ?? ''}" title="${l.qty_auto ? 'Cantidad automática' : ''}" />`}</td>
         <td style="width:70px">${perHour ? `<input type="number" step="any" min="0" data-f="hours" value="${l.hours ?? ''}" />` : ''}</td>

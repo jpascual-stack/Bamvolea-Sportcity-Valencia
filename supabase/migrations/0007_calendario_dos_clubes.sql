@@ -26,12 +26,23 @@ update clubs set address = E'C/ Barranco, 50\n46469 Beniparrell, Valencia'
 -- El valor nuevo de un enum no se puede usar en la misma transacción en la
 -- que se crea; por eso las políticas de abajo comparan el rol como texto.
 alter type app_role add value if not exists 'consulta';
+-- Igual que consulta, pero además ve los presupuestos (sin poder cambiarlos).
+alter type app_role add value if not exists 'consulta_presupuestos';
 
 create or replace function is_consulta()
 returns boolean
 language sql stable security definer set search_path = public
 as $$
-  select coalesce((select role::text = 'consulta' from profiles where id = auth.uid()), false);
+  select coalesce((select role::text = 'consulta' from profiles where id = auth.uid()), true);
+$$;
+
+-- Roles que solo usan la parte de eventos. Una cuenta sin perfil cuenta como
+-- limitada: si alguien se registrara por su cuenta, no vería nada.
+create or replace function is_limited()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select coalesce((select role::text in ('consulta','consulta_presupuestos') from profiles where id = auth.uid()), true);
 $$;
 
 create or replace function can_edit_events()
@@ -46,12 +57,28 @@ $$;
 do $$
 declare t text;
 begin
-  foreach t in array array['event_quotes','quote_catalog','students','trainers','academia_grupos',
-    'classes','class_students','class_types','attendance','planning_weeks','tasks','monthly_stats','email_templates'] loop
+  foreach t in array array['event_quotes','quote_catalog'] loop
     execute format('drop policy if exists sin_consulta on %I', t);
     execute format('create policy sin_consulta on %I as restrictive for all using (not is_consulta()) with check (not is_consulta())', t);
   end loop;
+  foreach t in array array['students','trainers','academia_grupos',
+    'classes','class_students','class_types','attendance','planning_weeks','tasks','monthly_stats','email_templates'] loop
+    execute format('drop policy if exists sin_consulta on %I', t);
+    execute format('create policy sin_consulta on %I as restrictive for all using (not is_limited()) with check (not is_limited())', t);
+  end loop;
 end $$;
+
+-- Presupuestos: cada persona ve los de sus clubes.
+drop policy if exists event_quotes_select_equipo on event_quotes;
+create policy event_quotes_select_equipo on event_quotes for select
+  using (current_role_name()::text = 'consulta_presupuestos');
+drop policy if exists event_quotes_club on event_quotes;
+create policy event_quotes_club on event_quotes as restrictive for all
+  using (club_id is null or has_club_access(club_id)) with check (club_id is null or has_club_access(club_id));
+
+-- Los perfiles de los demás (nombre, correo, rol) no los ve el rol limitado.
+drop policy if exists profiles_limitado on profiles;
+create policy profiles_limitado on profiles as restrictive for select using (id = auth.uid() or not is_limited());
 
 -- Las vistas se ejecutan con los permisos de su dueño y se saltaban el RLS.
 do $$
@@ -132,8 +159,8 @@ create policy events_write on events for all
 -- ---------------------------------------------------------
 -- 4. Pantalla "Equipo": dar acceso sin entrar en las tablas
 -- ---------------------------------------------------------
--- La cuenta (email + contraseña) se crea en Authentication > Users; aquí se
--- le pone nombre, rol y clubes. Solo para administradores.
+-- La cuenta (email + contraseña) la crea la Edge Function gestionar-accesos;
+-- aquí se le pone nombre, rol y clubes. Solo para administradores.
 create or replace function admin_list_users()
 returns table (id uuid, email text, full_name text, role text, club_ids uuid[], last_sign_in_at timestamptz)
 language plpgsql stable security definer set search_path = public
@@ -186,3 +213,94 @@ end $$;
 grant execute on function admin_list_users() to authenticated;
 grant execute on function admin_set_user(uuid, text, text, uuid[]) to authenticated;
 grant execute on function admin_remove_user(uuid) to authenticated;
+
+-- ---------------------------------------------------------
+-- 5. Actividad: quién entra y qué cambia. Solo la ve el administrador
+-- ---------------------------------------------------------
+create table if not exists activity_log (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  user_id uuid,
+  user_name text,
+  action text not null,      -- entra, abre, crea, cambia, elimina, contrasena
+  entity text not null,      -- sesion, evento, presupuesto, acceso
+  entity_id text,
+  label text,
+  club_id uuid,
+  changes jsonb
+);
+create index if not exists activity_log_at_idx on activity_log (at desc);
+create index if not exists activity_log_user_idx on activity_log (user_id, at desc);
+alter table activity_log enable row level security;
+-- Sin políticas de escritura: nadie puede añadir, corregir ni borrar entradas
+-- desde la web. Las escriben los disparadores y funciones de abajo.
+drop policy if exists activity_log_admin on activity_log;
+create policy activity_log_admin on activity_log for select using (is_admin());
+
+create or replace function log_change()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+declare
+  o jsonb := case when tg_op = 'INSERT' then '{}'::jsonb else to_jsonb(old) end;
+  n jsonb := case when tg_op = 'DELETE' then '{}'::jsonb else to_jsonb(new) end;
+  r jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+  diff jsonb;
+begin
+  -- Cargas hechas desde el SQL Editor: no las hace nadie del equipo.
+  if auth.uid() is null then return null; end if;
+  if tg_op = 'UPDATE' then
+    select jsonb_object_agg(k, case
+        when k in ('lines','services','client_logo','extras','club_ids') then 'null'::jsonb
+        else jsonb_build_array(o -> k, n -> k) end)
+      into diff
+      from jsonb_object_keys(n) k
+      where (o -> k) is distinct from (n -> k) and k not in ('updated_at','updated_by','sent_at','services_custom','id');
+    if diff is null then return null; end if;
+  end if;
+  insert into activity_log (user_id, user_name, action, entity, entity_id, label, club_id, changes)
+  values (auth.uid(), (select full_name from profiles where id = auth.uid()),
+    case tg_op when 'INSERT' then 'crea' when 'UPDATE' then 'cambia' else 'elimina' end,
+    case tg_table_name when 'events' then 'evento' when 'event_quotes' then 'presupuesto' else 'acceso' end,
+    r ->> 'id', coalesce(nullif(case when tg_table_name = 'events' then r ->> 'title' end, ''), r ->> 'company', r ->> 'full_name'),
+    (r ->> 'club_id')::uuid, diff);
+  return null;
+end $$;
+
+drop trigger if exists log_change on events;
+create trigger log_change after insert or update or delete on events for each row execute function log_change();
+drop trigger if exists log_change on event_quotes;
+create trigger log_change after insert or update or delete on event_quotes for each row execute function log_change();
+drop trigger if exists log_change on profiles;
+create trigger log_change after insert or update or delete on profiles for each row execute function log_change();
+
+-- La web avisa al entrar y al abrir un presupuesto. Se anota como mucho una
+-- vez cada 30 minutos por persona y presupuesto. Se conserva un año.
+create or replace function log_visit(p_quote uuid default null)
+returns void
+language plpgsql security definer set search_path = public
+as $$
+declare
+  me profiles%rowtype;
+  q record;
+  ent text := case when p_quote is null then 'sesion' else 'presupuesto' end;
+begin
+  select * into me from profiles where id = auth.uid();
+  if not found then return; end if;
+  if p_quote is not null then
+    if is_consulta() then return; end if;
+    select company, club_id into q from event_quotes where id = p_quote and (club_id is null or has_club_access(club_id));
+    if not found then return; end if;
+  end if;
+  if exists (select 1 from activity_log where user_id = me.id and entity = ent and action in ('entra','abre')
+      and entity_id is not distinct from p_quote::text and at > now() - interval '30 minutes') then return; end if;
+  if p_quote is null then
+    insert into activity_log (user_id, user_name, action, entity) values (me.id, me.full_name, 'entra', ent);
+    delete from activity_log where at < now() - interval '1 year';
+  else
+    insert into activity_log (user_id, user_name, action, entity, entity_id, label, club_id)
+    values (me.id, me.full_name, 'abre', ent, p_quote::text, q.company, q.club_id);
+  end if;
+end $$;
+revoke all on function log_visit(uuid) from public;
+grant execute on function log_visit(uuid) to authenticated;

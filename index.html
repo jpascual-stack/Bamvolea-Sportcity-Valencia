@@ -184,6 +184,9 @@
   .ev-mini li button:hover { background: var(--court-light); }
   .ev-mini li i { width: 12px; height: 12px; border-radius: 3px; margin-top: 2px; }
   .ev-mini li b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .act { display: grid; grid-template-columns: 120px 170px minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .act small { display: block; font-size: 13px; overflow-wrap: anywhere; }
+  @media (max-width: 780px) { .act { grid-template-columns: 1fr; } }
   .ev-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin-bottom: 12px; }
   .ev-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .ev-key .pre { background: repeating-linear-gradient(135deg, #5d688266 0 3px, #5d688222 3px 6px); box-shadow: inset 0 0 0 1px #5d6882; }
@@ -258,7 +261,7 @@
     <div class="auth-brand"><img src="assets/presupuestos/logo-blanco.png" alt="Bamvolea Sportcity" /><div class="kicker">Eventos de empresa</div></div>
     <h1>Bienvenido/a</h1>
     <p class="muted">Accede con tu cuenta de equipo.</p>
-    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-calendario-2</p>
+    <p class="muted" style="font-size:10px;opacity:.6">build 2026-12-29-accesos</p>
     <div id="login-error" class="warn hidden"></div>
     <form id="login-form">
       <div class="field"><label>Email</label><input type="email" id="login-email" required autocomplete="username" /></div>
@@ -293,6 +296,7 @@
     <div class="user-box">
       <div id="user-name">-</div>
       <div class="muted" id="user-role" style="color:rgba(255,255,255,.6)">-</div>
+      <div style="font-size:12px;line-height:1.35;color:rgba(255,255,255,.6);margin:4px 0 8px">La actividad de esta cuenta queda registrada.</div>
       <button class="btn secondary small" id="logout-btn">Cerrar sesión</button>
     </div>
   </div>
@@ -498,13 +502,14 @@ const NAV = [
 // pero queda oculto e inaccesible. Poner a false para recuperar el CRM completo.
 const EVENTS_ONLY = true;
 const EVENTS_NAV = [
-  { key: 'eventos', title: 'Eventos', roles: ['admin','coordinacion','direccion','front_desk','consulta'], items: [
+  { key: 'eventos', title: 'Eventos', roles: ['admin','coordinacion','direccion','front_desk','consulta','consulta_presupuestos'], items: [
     { key: 'eventos', label: 'Calendario de eventos' },
-    { key: 'presupuestos', label: 'Presupuestos', roles: ['admin','coordinacion','direccion','front_desk'] },
+    { key: 'presupuestos', label: 'Presupuestos', roles: ['admin','coordinacion','direccion','front_desk','consulta_presupuestos'] },
   ]},
   { key: 'config', title: 'Configuración', roles: ['admin','direccion','administracion'], items: [
     { key: 'plantillas', label: 'Plantillas de email' },
     { key: 'equipo', label: 'Equipo y accesos', roles: ['admin'] },
+    { key: 'actividad', label: 'Actividad', roles: ['admin'] },
   ]},
 ];
 
@@ -634,6 +639,7 @@ async function bootstrapApp() {
 
   qs('#user-name').textContent = profile.full_name;
   qs('#user-role').textContent = ROLE_LABEL[profile.role] || profile.role;
+  supabase.rpc('log_visit', {}).then(() => {}, () => {});
   renderNav();
   qs('#login-screen').classList.add('hidden');
   qs('#app').classList.add('active');
@@ -643,7 +649,7 @@ async function bootstrapApp() {
 
 const ROLE_LABEL = {
   admin: 'Administrador/a', front_desk: 'Recepción', administracion: 'Administración',
-  coordinacion: 'Coordinación', entrenador: 'Entrenador/a', direccion: 'Dirección', consulta: 'Consulta',
+  coordinacion: 'Coordinación', entrenador: 'Entrenador/a', direccion: 'Dirección', consulta: 'Solo calendario', consulta_presupuestos: 'Calendario y presupuestos',
 };
 
 supabase.auth.onAuthStateChange((event) => {
@@ -2324,34 +2330,154 @@ MODULES.eventos = async (content) => {
 };
 
 // ---------- CONFIGURACIÓN: EQUIPO (accesos) ----------
+const ACCESS_LEVELS = {
+  consulta: 'Solo calendario (junior)', consulta_presupuestos: 'Calendario y ver presupuestos',
+  front_desk: 'Calendario y hacer presupuestos', coordinacion: 'Presupuestos y bloquear fechas', admin: 'Administrador: todo, incluida la actividad',
+};
+// Contraseña fácil de dictar y difícil de adivinar: dos palabras y cuatro cifras.
+function suggestPassword() {
+  const words = ['Saque', 'Volea', 'Globo', 'Remate', 'Pista', 'Pala', 'Cristal', 'Torneo', 'Partido', 'Red', 'Revés', 'Juego', 'Trofeo', 'Final', 'Bandeja', 'Rulo', 'Verano', 'Playa', 'Monte', 'Lluvia', 'Naranja', 'Limón', 'Barco', 'Puerto', 'Faro', 'Nube', 'Tigre', 'Delfín', 'Halcón', 'Zorro', 'Café', 'Melón']
+    .map((w) => w.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  const r = crypto.getRandomValues(new Uint32Array(3));
+  return `${words[r[0] % words.length]}-${words[r[1] % words.length]}-${1000 + (r[2] % 9000)}`;
+}
+async function manageAccess(body) {
+  const { data, error } = await supabase.functions.invoke('gestionar-accesos', { body });
+  if (error) throw new Error('No responde la función «gestionar-accesos». Comprueba que está creada en Supabase, en Edge Functions.');
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+function showAccessMessage(name, email, password) {
+  const text = `Hola, ${name}. Ya tienes acceso al calendario de eventos:\n${location.origin}${location.pathname}\nUsuario: ${email}\nContraseña: ${password}`;
+  const modal = openModal('Acceso listo', `<p>Copia este mensaje y envíaselo por WhatsApp. La contraseña no se vuelve a mostrar.</p>
+    <textarea id="acc-text" rows="6" readonly aria-label="Mensaje">${esc(text)}</textarea><div class="q-actions" style="margin-top:12px"><button class="btn" id="acc-copy">Copiar mensaje</button></div>`);
+  qs('#acc-copy', modal).onclick = async () => {
+    try { await navigator.clipboard.writeText(text); toast('Mensaje copiado.'); } catch { qs('#acc-text', modal).select(); toast('Pulsa Ctrl+C para copiarlo.'); }
+  };
+}
+
 MODULES.equipo = async (content) => {
-  const roles = { consulta: 'Solo calendario (recepción, restaurante…)', front_desk: 'Recepción con presupuestos', coordinacion: 'Coordinación: edita eventos', direccion: 'Dirección: edita eventos', admin: 'Administrador: todo' };
+  if (!calendarReady()) { content.innerHTML = '<h1>Equipo y accesos</h1><div class="warn">Falta ejecutar <b>0007_calendario_dos_clubes.sql</b> en Supabase.</div>'; return; }
   const { data, error } = await supabase.rpc('admin_list_users');
   if (error) throw new Error(error.message);
-  content.innerHTML = `<div class="content-header"><h1>Equipo</h1></div>
-    <div class="tip"><b>Para dar acceso a alguien:</b> crea su cuenta en Supabase (Authentication › Users › Add user, con «Auto Confirm User» marcado), vuelve aquí y elige su nombre, permiso y clubes.</div>
-    <div class="card" style="overflow-x:auto"><table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Permiso</th><th>Clubes</th><th></th></tr></thead><tbody>${data.map((u) => `<tr data-id="${u.id}">
-      <td>${esc(u.email)}<br/><span class="muted">${u.role ? (u.last_sign_in_at ? `Último acceso ${fmtDate(new Date(u.last_sign_in_at))}` : 'Aún no ha entrado') : 'Sin acceso todavía'}</span></td>
-      <td><input class="u-name" aria-label="Nombre" value="${esc(u.full_name || '')}" placeholder="Ej. Restaurante Family" style="min-width:150px" /></td>
-      <td><select class="u-role" aria-label="Permiso" style="min-width:170px">${Object.entries({ ...roles, ...(u.role && !roles[u.role] ? { [u.role]: ROLE_LABEL[u.role] || u.role } : {}) }).map(([k, l]) => `<option value="${k}" ${(u.role || 'consulta') === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></td>
-      <td>${state.clubs.map((c) => `<label style="font-weight:500;white-space:nowrap"><input type="checkbox" style="width:auto" value="${c.id}" ${u.club_ids.includes(c.id) ? 'checked' : ''}/> ${esc(clubShort(c))}</label>`).join('')}</td>
-      <td style="white-space:nowrap"><button class="btn small u-save">${u.role ? 'Guardar' : 'Dar acceso'}</button> ${u.role && u.id !== state.user.id ? '<button class="btn small secondary u-del">Quitar</button>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  const levels = (role) => Object.entries({ ...ACCESS_LEVELS, ...(role && !ACCESS_LEVELS[role] ? { [role]: ROLE_LABEL[role] || role } : {}) })
+    .map(([k, l]) => `<option value="${k}" ${(role || 'consulta') === k ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const clubBoxes = (ids) => state.clubs.map((c) => `<label style="font-weight:500;white-space:nowrap"><input type="checkbox" style="width:auto" value="${c.id}" ${ids.includes(c.id) ? 'checked' : ''}/> ${esc(clubShort(c))}</label>`).join('');
+  const picked = (box) => qsa('input[type=checkbox]:checked', box).map((c) => c.value);
+  content.innerHTML = `<div class="content-header"><h1>Equipo y accesos</h1></div>
+    <form class="card" id="new-user" autocomplete="off"><h2>Dar acceso a una persona</h2>
+      <div class="row">
+        <div class="field"><label for="n-name">Nombre</label><input id="n-name" placeholder="Ej. Laura, restaurante Family" /></div>
+        <div class="field"><label for="n-email">Correo (será su usuario)</label><input id="n-email" type="email" autocomplete="off" /></div>
+        <div class="field"><label for="n-pass">Contraseña (mínimo 8)</label><div style="display:flex;gap:6px"><input id="n-pass" autocomplete="off" value="${suggestPassword()}" /><button type="button" class="btn secondary small" id="n-gen">Otra</button></div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="n-role">Qué puede hacer</label><select id="n-role">${levels()}</select></div>
+        <div class="field" id="n-clubs"><label>Clubes que ve</label><div style="display:flex;gap:14px;flex-wrap:wrap;padding-top:8px">${clubBoxes([])}</div></div>
+      </div>
+      <button class="btn" id="n-save">Crear acceso</button></form>
+    <div class="card" style="overflow-x:auto"><h2>Personas con cuenta</h2><table><thead><tr><th>Cuenta</th><th>Nombre</th><th>Qué puede hacer</th><th>Clubes</th><th></th></tr></thead><tbody>${data.map((u) => `<tr data-id="${u.id}">
+      <td>${esc(u.email)}<br/><span class="muted">${u.role ? (u.last_sign_in_at ? `Último inicio de sesión ${fmtDate(new Date(u.last_sign_in_at))}` : 'Aún no ha entrado') : 'Sin acceso'}</span></td>
+      <td><input class="u-name" aria-label="Nombre" value="${esc(u.full_name || '')}" style="min-width:140px" /></td>
+      <td><select class="u-role" aria-label="Qué puede hacer" style="min-width:190px">${levels(u.role)}</select></td>
+      <td class="u-clubs">${clubBoxes(u.club_ids)}</td>
+      <td style="white-space:nowrap"><button class="btn small u-save">${u.role ? 'Guardar' : 'Dar acceso'}</button> <button class="btn small secondary u-pass">Contraseña</button> ${u.role && u.id !== state.user.id ? '<button class="btn small secondary u-del">Quitar</button>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+
+  const setUser = async (id, name, role, clubIds) => {
+    const { error: e } = await supabase.rpc('admin_set_user', { p_id: id, p_name: name, p_role: role, p_clubs: clubIds });
+    if (e) throw new Error(e.message);
+  };
+  qs('#n-gen').onclick = () => { qs('#n-pass').value = suggestPassword(); };
+  qs('#new-user').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const name = qs('#n-name').value.trim(), email = qs('#n-email').value.trim().toLowerCase(), password = qs('#n-pass').value, role = qs('#n-role').value, ids = picked(qs('#n-clubs'));
+    if (!name || !email) return toast('Faltan el nombre o el correo.', true);
+    if (password.length < 8) return toast('La contraseña debe tener al menos 8 caracteres.', true);
+    if (!ids.length && role !== 'admin') return toast('Marca al menos un club.', true);
+    if (role === 'admin' && !confirm(`${name} podrá cambiarlo todo y ver la actividad del equipo. ¿Seguro?`)) return;
+    qs('#n-save').disabled = true;
+    try {
+      const { id } = await manageAccess({ action: 'crear', email, password });
+      await setUser(id, name, role, ids);
+      await MODULES.equipo(content);
+      showAccessMessage(name, email, password);
+    } catch (err) { toast(err.message, true); const b = qs('#n-save'); if (b) b.disabled = false; }
+  };
   qsa('tbody tr', content).forEach((tr) => {
+    const u = data.find((x) => x.id === tr.dataset.id);
     qs('.u-save', tr).onclick = async () => {
-      const clubsSel = qsa('input[type=checkbox]:checked', tr).map((c) => c.value), role = qs('.u-role', tr).value;
-      if (!clubsSel.length && role !== 'admin') return toast('Marca al menos un club.', true);
-      const { error: e } = await supabase.rpc('admin_set_user', { p_id: tr.dataset.id, p_name: qs('.u-name', tr).value, p_role: role, p_clubs: clubsSel });
-      if (e) return toast(e.message, true);
-      toast('Acceso guardado.'); MODULES.equipo(content);
+      const ids = picked(qs('.u-clubs', tr)), role = qs('.u-role', tr).value;
+      if (!ids.length && role !== 'admin') return toast('Marca al menos un club.', true);
+      if (role === 'admin' && u.role !== 'admin' && !confirm('Podrá cambiarlo todo y ver la actividad del equipo. ¿Seguro?')) return;
+      try { await setUser(u.id, qs('.u-name', tr).value, role, ids); toast('Acceso guardado.'); MODULES.equipo(content); } catch (err) { toast(err.message, true); }
+    };
+    qs('.u-pass', tr).onclick = () => {
+      const modal = openModal('Nueva contraseña', `<p>Para ${esc(u.email)}. La anterior dejará de servir.</p><div class="field"><label for="p-new">Contraseña (mínimo 8)</label><input id="p-new" autocomplete="off" value="${suggestPassword()}" /></div><button class="btn" id="p-save">Cambiar contraseña</button>`);
+      qs('#p-save', modal).onclick = async () => {
+        const password = qs('#p-new', modal).value;
+        try { await manageAccess({ action: 'contrasena', id: u.id, password }); modal.remove(); showAccessMessage(u.full_name || '', u.email, password); } catch (err) { toast(err.message, true); }
+      };
     };
     const del = qs('.u-del', tr);
     if (del) del.onclick = async () => {
-      if (!confirm('¿Quitar el acceso a esta persona? Su cuenta seguirá existiendo en Supabase, sin permisos.')) return;
-      const { error: e } = await supabase.rpc('admin_remove_user', { p_id: tr.dataset.id });
+      if (!confirm(`¿Quitar el acceso a ${u.full_name}? Dejará de ver el calendario en el momento.`)) return;
+      const { error: e } = await supabase.rpc('admin_remove_user', { p_id: u.id });
       if (e) return toast(e.message, true);
       toast('Acceso retirado.'); MODULES.equipo(content);
     };
   });
+};
+
+// ---------- CONFIGURACIÓN: ACTIVIDAD (solo administrador) ----------
+const ACTIVITY_FIELDS = {
+  date: 'fecha', end_date: 'fecha final', start_hour: 'hora de inicio', end_hour: 'hora de fin', num_courts: 'nº de pistas', courts_detail: 'pistas', participants: 'asistentes',
+  company: 'empresa', title: 'nombre', category: 'tipo', status: 'estado', deposit_status: 'reserva', deposit_paid_on: 'fecha de pago', notes: 'notas', extras: 'servicios', club_id: 'club', club_ids: 'clubes',
+  contact_name: 'contacto', contact_email: 'email de contacto', contact_phone: 'teléfono', event_date: 'fecha del evento', date_label: 'texto de la fecha', lines: 'desglose', services: 'servicios', prizes_text: 'premios',
+  discount_pct: 'descuento', total: 'total', total_override: 'precio cerrado', vat_mode: 'IVA', client_logo: 'logo', event_id: 'evento del calendario', role: 'permiso', full_name: 'nombre', email: 'correo',
+};
+function activityText(a) {
+  const what = a.label ? `<b>${esc(a.label)}</b>` : '';
+  if (a.action === 'entra') return 'Ha entrado';
+  if (a.action === 'abre') return `Ha abierto el presupuesto de ${what}`;
+  if (a.action === 'contrasena') return `Ha cambiado la contraseña de ${what}`;
+  const noun = { evento: 'el evento', presupuesto: 'el presupuesto de', acceso: 'el acceso de' }[a.entity] || '';
+  return `${{ crea: 'Ha creado', cambia: 'Ha cambiado', elimina: 'Ha eliminado' }[a.action] || esc(a.action)} ${noun} ${what}`;
+}
+function activityChanges(a) {
+  const val = (k, v) => {
+    if (v === null || v === undefined || v === '') return 'vacío';
+    if (k === 'status') return EVENT_STATUS[v]?.label || QUOTE_STATUS[v]?.label || v;
+    if (k === 'deposit_status') return DEPOSIT_LABEL[v] || v;
+    if (k === 'role') return ACCESS_LEVELS[v] || ROLE_LABEL[v] || v;
+    if (k === 'club_id') return clubShort(state.clubs.find((c) => c.id === v));
+    if (/date|paid_on/.test(k) && /^\d{4}-\d\d-\d\d$/.test(v)) return fmtDate(v);
+    return String(v).slice(0, 80);
+  };
+  return Object.entries(a.changes || {}).map(([k, v]) => (Array.isArray(v) && k !== 'event_id' ? `${ACTIVITY_FIELDS[k] || k}: ${val(k, v[0])} → ${val(k, v[1])}` : ACTIVITY_FIELDS[k] || k)).map(esc).join(' · ');
+}
+MODULES.actividad = async (content) => {
+  const [{ data, error }, users] = await Promise.all([
+    supabase.from('activity_log').select('*').order('at', { ascending: false }).limit(1000), supabase.rpc('admin_list_users')]);
+  if (error) { content.innerHTML = `<h1>Actividad</h1><div class="warn">No se ha podido cargar: ${esc(error.message)}</div>`; return; }
+  const people = (users.data || []).filter((u) => u.role);
+  const when = (iso) => new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const since = Date.now() - 30 * 864e5;
+  const recent = data.filter((a) => new Date(a.at) > since);
+  content.innerHTML = `<div class="content-header"><h1>Actividad</h1></div>
+    <p class="muted">Solo la ven los administradores. Se guarda un año. Un mismo acceso se anota como mucho una vez cada 30 minutos.</p>
+    <div class="card" style="overflow-x:auto"><h2>Últimos 30 días</h2><table><thead><tr><th>Persona</th><th>Última actividad</th><th>Entradas</th><th>Cambios</th></tr></thead><tbody>${people.map((u) => {
+      const mine = recent.filter((a) => a.user_id === u.id), last = data.find((a) => a.user_id === u.id);
+      return `<tr><td><b>${esc(u.full_name)}</b><br/><span class="muted">${esc(ACCESS_LEVELS[u.role] || ROLE_LABEL[u.role] || u.role)}</span></td><td>${last ? when(last.at) : 'Sin actividad'}</td><td>${mine.filter((a) => a.action === 'entra').length}</td><td>${mine.filter((a) => !['entra', 'abre'].includes(a.action)).length}</td></tr>`;
+    }).join('')}</tbody></table></div>
+    <div class="card"><div class="ev-bar"><h2 style="margin:0">Qué ha hecho cada uno</h2>
+      <select id="a-who" aria-label="Persona"><option value="">Todo el equipo</option>${people.map((u) => `<option value="${u.id}">${esc(u.full_name)}</option>`).join('')}</select>
+      <label class="ev-only"><input type="checkbox" id="a-only" /> Solo cambios</label></div><div id="a-list"></div></div>`;
+  const draw = () => {
+    const who = qs('#a-who').value, only = qs('#a-only').checked;
+    const list = data.filter((a) => (!who || a.user_id === who) && (!only || !['entra', 'abre'].includes(a.action))).slice(0, 300);
+    qs('#a-list').innerHTML = list.map((a) => `<div class="act"><span class="muted">${when(a.at)}</span><span><b>${esc(a.user_name || 'Cuenta eliminada')}</b></span><span>${activityText(a)}${a.changes ? `<small class="muted">${activityChanges(a)}</small>` : ''}</span></div>`).join('') || '<p class="muted">Sin actividad todavía.</p>';
+  };
+  qs('#a-who').onchange = draw; qs('#a-only').onchange = draw; draw();
 };
 
 // ---------- EVENTOS: PRESUPUESTOS ----------
@@ -2837,7 +2963,7 @@ MODULES.presupuestos = async (content) => {
     const thisYear = String(new Date().getFullYear());
     content.innerHTML = `
       <div class="content-header"><h1>Presupuestos de eventos</h1>
-        <div>${canEditCatalog ? '<button class="btn secondary" id="qt-catalog">Tarifas</button> ' : ''}<button class="btn" id="qt-new">+ Nuevo presupuesto</button></div>
+        <div>${canEditCatalog ? '<button class="btn secondary" id="qt-catalog">Tarifas</button> ' : ''}${state.profile.role === 'consulta_presupuestos' ? '' : '<button class="btn" id="qt-new">+ Nuevo presupuesto</button>'}</div>
       </div>
       <div class="kpi-row" id="qt-kpis"></div>
       <div class="row" id="qt-filters">
@@ -2847,7 +2973,7 @@ MODULES.presupuestos = async (content) => {
       </div>
       <div class="card" style="padding:0;overflow-x:auto"><table><thead><tr><th>Nº</th><th>Fecha evento</th><th>Empresa</th><th>Pax</th><th style="text-align:right">Total</th><th>Estado</th><th></th></tr></thead><tbody id="qt-rows"></tbody></table></div>
     `;
-    qs('#qt-new').onclick = () => openNewQuote();
+    if (qs('#qt-new')) qs('#qt-new').onclick = () => openNewQuote();
     if (canEditCatalog) qs('#qt-catalog').onclick = openCatalog;
     qsa('#qt-filters input, #qt-filters select').forEach((i) => (i.oninput = renderRows));
     renderRows();
@@ -2882,7 +3008,7 @@ MODULES.presupuestos = async (content) => {
         <td>${q.participants ?? ''}</td>
         <td style="text-align:right;font-weight:700;white-space:nowrap">${fmtEur(q.total)}</td>
         <td><span class="pill" style="background:${st.color}1f;color:${st.color}">${st.label}</span>${q.event_id ? ' <span class="muted" title="Ya está en el calendario de eventos">📅</span>' : ''}</td>
-        <td style="white-space:nowrap"><button class="btn small secondary qt-open" data-id="${q.id}">Abrir</button> <button class="btn small secondary qt-dup" data-id="${q.id}" title="Crear uno nuevo a partir de este">Duplicar</button></td>
+        <td style="white-space:nowrap"><button class="btn small secondary qt-open" data-id="${q.id}">Abrir</button> ${state.profile.role === 'consulta_presupuestos' ? '' : `<button class="btn small secondary qt-dup" data-id="${q.id}" title="Crear uno nuevo a partir de este">Duplicar</button>`}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="7" class="muted">No hay presupuestos con este filtro.</td></tr>';
     qsa('.qt-open').forEach((b) => (b.onclick = (e) => { e.preventDefault(); openQuote(b.dataset.id); }));
@@ -3036,6 +3162,8 @@ MODULES.presupuestos = async (content) => {
       </div>
     `;
 
+    const readOnly = state.profile.role === 'consulta_presupuestos';
+    if (q.id) supabase.rpc('log_visit', { p_quote: q.id }).then(() => {}, () => {});
     const preview = qs('#q-preview');
     const linesBody = qs('#q-lines-body');
 
@@ -3398,6 +3526,11 @@ MODULES.presupuestos = async (content) => {
     window.onbeforeunload = () => (dirty && document.body.contains(preview) ? true : undefined);
     renderLines();
     if (!isNew) setClean();
+    if (readOnly) {
+      qsa('input, select, textarea', content).forEach((i) => { i.disabled = true; });
+      ['#q-save', '#q-email', '#q-to-event', '#q-dup', '#q-del', '#q-add', '#q-logo-del', '#q-services-mode'].forEach((b) => qs(b)?.classList.add('hidden'));
+      qsa('.q-up, .q-del-line', content).forEach((b) => b.classList.add('hidden'));
+    }
   }
 
   // ---------------- TARIFAS ----------------
